@@ -1,5 +1,5 @@
 # Production stack: Nginx (HTTPS) -> Daphne (Django) -> Postgres + Redis.
-# See docs/DEPLOY.md. Every value comes from the .env file next to this one.
+# Set production variables in .env using .env.production.example.
 #   docker compose -f docker-compose.prod.yml up -d --build
 services:
   db:

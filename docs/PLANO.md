@@ -137,7 +137,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 **Dev 1**
 - [x] Dockerfile e compose de produção (Daphne, Postgres, Redis, Nginx) (feito em 29/11): `Dockerfile`, `docker-compose.prod.yml`, `deploy/`
 - [x] Settings de produção: segurança e arquivos estáticos (feito em 29/11): HTTPS, HSTS, cookies seguros, estáticos com hash servidos pelo Nginx, cache no Redis
-- [ ] **Primeiro deploy de teste na nuvem** — configuração pronta; falta criar a VM e seguir [`DEPLOY.md`](DEPLOY.md)
+- [ ] **Primeiro deploy de teste na nuvem** — criar a VM e validar o ambiente com [Docker Compose](../docker-compose.prod.yml).
 
 **Dev 2**
 - [x] `recompute_standings()`: pontos, vitórias, saldo, gols pró, confronto direto e cartões (implementado em `apps/championships/services.py`; requer integração com o fluxo de encerramento do Dev 3)
@@ -196,7 +196,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 - [x] Publicar o backup diário ou manual somente após o sucesso do `pg_dump` e descartar o arquivo parcial em caso de falha.
 - [ ] Ensaiar a restauração de um backup em um banco de teste antes do deploy.
 - [x] Preservar os arquivos existentes do Certbot ao executar novamente o script de primeira emissão do HTTPS.
-- [x] Documentar o processo de migração e carga inicial (artefato obrigatório): [`MIGRACAO.md`](MIGRACAO.md)
+- [x] Documentar o processo de migração e carga inicial para a entrega da disciplina (artefato mantido localmente).
 
 **Dev 2**
 - [x] Time favorito salvo na sessão e destacado na tabela (inclui visitantes anônimos)
@@ -210,7 +210,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 
 ### S8 (18–24/11) — Beta (20/11 é feriado)
 
-- [x] **Dev 1:** monitoramento e logs em produção (feito em 29/11): logs no stdout (`LOG_LEVEL`), erros 500 por e-mail (`ADMINS`), `/healthz/` com `HEALTHCHECK` no Docker; monitor externo (UptimeRobot) descrito no `DEPLOY.md`
+- [x] **Dev 1:** logs no stdout (`LOG_LEVEL`), erros 500 por e-mail (`ADMINS`) e monitoramento de `/healthz/` com `HEALTHCHECK` no Docker.
 - [ ] **Dev 2:** carga dos dados reais da Copa AMVI
 - [ ] **Dev 3:** simular um jogo completo, com o mesário usando o celular
 - [ ] **Dev 4:** coletar feedback e ajustar a interface
