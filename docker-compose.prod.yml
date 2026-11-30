@@ -1,0 +1,109 @@
+# Production stack: Nginx (HTTPS) -> Daphne (Django) -> Postgres + Redis.
+# See docs/DEPLOY.md. Every value comes from the .env file next to this one.
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-copa_amvi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-copa_amvi}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Small VM (1 GB RAM): keep Postgres frugal.
+    command: >
+      postgres
+      -c shared_buffers=64MB
+      -c max_connections=30
+      -c work_mem=2MB
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: >
+      redis-server --maxmemory 32mb --maxmemory-policy allkeys-lru --save ""
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    image: copa-amvi-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DEBUG: "False"
+      DATABASE_URL: postgres://${POSTGRES_USER:-copa_amvi}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-copa_amvi}
+      REDIS_URL: redis://redis:6379/0
+      STATIC_ROOT: /app/staticfiles
+      MEDIA_ROOT: /app/media
+    volumes:
+      - static_files:/srv/static
+      - media_files:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      # Only ${DOMAIN} is replaced in the template; nginx's own $vars stay.
+      NGINX_ENVSUBST_FILTER: DOMAIN
+    volumes:
+      - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - static_files:/srv/static:ro
+      - media_files:/srv/media:ro
+      - ./deploy/certbot/conf:/etc/letsencrypt:ro
+      - ./deploy/certbot/www:/var/www/certbot:ro
+      - ./deploy/scripts/nginx-reload-loop.sh:/reload-loop.sh:ro
+    depends_on:
+      - web
+    # Reloads every 12 hours to pick up renewed certificates.
+    command: ["/bin/sh", "/reload-loop.sh"]
+
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - ./deploy/certbot/conf:/etc/letsencrypt
+      - ./deploy/certbot/www:/var/www/certbot
+      - ./deploy/scripts/certbot-renew-loop.sh:/renew-loop.sh:ro
+    entrypoint: ["/bin/sh", "/renew-loop.sh"]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-copa_amvi}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-copa_amvi}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+      TZ: America/Fortaleza
+    volumes:
+      - ./backups:/backups
+      - ./deploy/scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  static_files:
+  media_files:
