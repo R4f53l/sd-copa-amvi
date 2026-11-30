@@ -49,20 +49,20 @@ Sistema web do campeonato regional de futebol Copa AMVI, disputado por cidades d
   - seção "Ao vivo agora" na página inicial, também atualizada sozinha.
 - **Municípios do IBGE**: `python manage.py import_ibge_cities` importa as cidades do Piauí (dados de governo).
 - **Roteiro da demonstração** da apresentação final em [`docs/DEMO.md`](docs/DEMO.md).
+- **Deploy em produção** (`docker-compose.prod.yml`): Nginx com HTTPS (Let's Encrypt), Daphne, PostgreSQL, Redis, backup diário do banco e health check em `/healthz/`. Passo a passo em [`docs/DEPLOY.md`](docs/DEPLOY.md).
+- **Processo de migração e carga inicial** documentado em [`docs/MIGRACAO.md`](docs/MIGRACAO.md).
+- **CI no GitHub Actions** (`.github/workflows/ci.yml`): ruff, testes em PostgreSQL, `check --deploy` e build da imagem Docker a cada PR.
 - **Testes automatizados** de admin, permissões, cadastros, painel de jogos, estatísticas, atualização ao vivo e integrações externas (`python manage.py test apps`).
 
 ### 🚧 Ainda não implementado
 
 O cronograma completo, com as tarefas semanais de cada dev e a situação de cada uma, está em [`docs/PLANO.md`](docs/PLANO.md).
 
-- Deploy na nuvem com domínio (Dockerfile e settings de produção).
-- Classificação automática: recalcular `ChampionshipTeam` (pontos, critérios de desempate e `rank`) ao encerrar um jogo. Hoje a tabela existe, mas não é atualizada.
+- Colocar no ar: criar a VM, registrar o domínio e seguir [`docs/DEPLOY.md`](docs/DEPLOY.md) (a configuração já está pronta).
+- Classificação automática: `recompute_standings()` já existe em `apps/championships/services.py`, mas ainda não é chamado quando um jogo é encerrado.
 - Fluxo de jogo: avançar período e encerrar a partida.
 - Consumer WebSocket (`apps/matches/routing.py`). A página do jogo já se atualiza consultando o servidor; quando o consumer existir, ela passa a usá-lo automaticamente para atualizar na hora.
-- Controle automático de suspensões por cartões (hoje é manual, pela situação da inscrição).
-- Endpoints da API REST (os routers estão vazios).
-- Sessões anônimas (time favorito do torcedor).
-- Dockerfile e compose de produção (o `docker-compose.yml` atual sobe só o Postgres e o Redis de desenvolvimento).
+- Endpoints da API REST de jogos, eventos e estatísticas (os de times, campeonatos e classificação já existem).
 
 ---
 
@@ -75,10 +75,18 @@ copa-amvi/
 ├── requirements.txt        # dependências de produção
 ├── requirements-dev.txt    # + ferramentas de desenvolvimento (ruff)
 ├── docker-compose.yml      # Postgres e Redis para desenvolvimento
-├── .env.example            # modelo das variáveis de ambiente
+├── docker-compose.prod.yml # produção: Nginx, Daphne, Postgres, Redis, backup
+├── Dockerfile              # imagem de produção (Daphne)
+├── .env.example            # modelo das variáveis de ambiente (desenvolvimento)
+├── .env.production.example # modelo do .env do servidor
+├── .github/workflows/      # CI (ruff, testes, check --deploy, imagem Docker)
+├── deploy/                 # Nginx e scripts (entrypoint, HTTPS, backup)
 ├── .editorconfig           # padrão de indentação e codificação
 ├── docs/
-│   └── PLANO.md            # cronograma e tarefas semanais da equipe
+│   ├── PLANO.md            # cronograma e tarefas semanais da equipe
+│   ├── DEPLOY.md           # deploy em produção, HTTPS, backup e logs
+│   ├── MIGRACAO.md         # migrations e carga inicial dos dados
+│   └── DEMO.md             # roteiro da demonstração
 ├── config/                 # projeto Django (configuração global)
 │   ├── settings.py
 │   ├── urls.py             # junta as rotas do site (/) e da API (/api/v1/)
