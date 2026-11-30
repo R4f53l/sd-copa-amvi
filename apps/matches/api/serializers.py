@@ -36,7 +36,9 @@ class MatchSerializer(serializers.ModelSerializer):
 
 class MatchEventParticipantSerializer(serializers.ModelSerializer):
     role = serializers.CharField(source="role.code")
-    player = serializers.CharField(source="player_registration.player.full_name")
+    player = serializers.CharField(
+        source="player_registration.player.full_name"
+    )
     player_id = serializers.UUIDField(
         source="player_registration.player_id", read_only=True
     )
