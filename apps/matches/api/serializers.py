@@ -1,5 +1,6 @@
 """Read-only API representations for matches, events and player rankings."""
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.matches.models import Match, MatchEvent, MatchEventParticipant
@@ -74,6 +75,7 @@ class MatchEventSerializer(serializers.ModelSerializer):
             "updated_at",
         )
 
+
 class PlayerRankingEntrySerializer(serializers.Serializer):
     registration_id = serializers.UUIDField(source="pk")
     player = serializers.CharField(source="player.full_name")
@@ -84,13 +86,16 @@ class PlayerRankingEntrySerializer(serializers.Serializer):
     yellow = serializers.SerializerMethodField()
     red = serializers.SerializerMethodField()
 
-    def get_total(self, entry):
+    @extend_schema_field({"type": "integer", "nullable": True})
+    def get_total(self, entry) -> int | None:
         return getattr(entry, "total", None)
 
-    def get_yellow(self, entry):
+    @extend_schema_field({"type": "integer", "nullable": True})
+    def get_yellow(self, entry) -> int | None:
         return getattr(entry, "yellow", None)
 
-    def get_red(self, entry):
+    @extend_schema_field({"type": "integer", "nullable": True})
+    def get_red(self, entry) -> int | None:
         return getattr(entry, "red", None)
 
 
