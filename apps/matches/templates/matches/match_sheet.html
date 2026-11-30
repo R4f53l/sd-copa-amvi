@@ -52,6 +52,36 @@
   <div class="alert alert-warning d-flex gap-2 align-items-center">🔒 {% translate "The match sheet is closed for finished or canceled matches." %}</div>
 {% endif %}
 
+{% if can_officiate and not locked %}
+  <section class="card mb-4">
+    <div class="card-body">
+      <h2 class="h6 fw-bold">{% translate "Match control" %} · {{ match.get_status_display }}</h2>
+      <div class="d-flex flex-wrap gap-2">
+        {% for target, label in period_actions %}
+          <form method="post" action="{% url 'matches:control' match.pk %}">
+            {% csrf_token %}
+            {% if target == "FINISHED" %}
+              <button class="btn btn-success" name="action" value="finish">🏁 {% translate "Finish match" %}</button>
+            {% else %}
+              <input type="hidden" name="action" value="advance">
+              <button class="btn btn-outline-primary" name="target" value="{{ target }}">{{ label }}</button>
+            {% endif %}
+          </form>
+        {% endfor %}
+      </div>
+      {% if match.status == "SCHEDULED" %}
+        <form method="post" action="{% url 'matches:control' match.pk %}" class="row g-2 align-items-end mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="walkover">
+          <div class="col-auto">{% include "includes/field.html" with field=walkover_form.home_score %}</div>
+          <div class="col-auto">{% include "includes/field.html" with field=walkover_form.away_score %}</div>
+          <div class="col-auto"><button class="btn btn-outline-danger">{% translate "Record walkover" %}</button></div>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
 <div class="row g-4">
   {# --- Record an event + lineups --------------------------------------- #}
   {% if can_officiate and not locked %}

@@ -259,7 +259,9 @@ python -c "from django.core.management.utils import get_random_secret_key as g; 
 | `GET` | `/api/v1/teams/` | Lista e consulta de times (somente leitura) |
 | `GET` | `/api/v1/championships/` | Lista e consulta de campeonatos publicados (somente leitura) |
 | `GET` | `/api/v1/championships/standings/` | Classificação; aceita filtros `championship`, `group` e `team` |
-| — | `/api/v1/matches/` | *(router vazio)* |
+| `GET` | `/api/v1/matches/` e `/api/v1/matches/<uuid>/` | Lista e consulta de partidas publicadas; filtros por campeonato, status, fase e rodada |
+| `GET` | `/api/v1/matches/events/` | Eventos e participantes; filtros por partida, tipo, time, período e cancelamento |
+| `GET` | `/api/v1/matches/statistics/` | Artilharia, assistências e cartões; aceita `championship` e `team` |
 | — | `/admin/` | Django Admin |
 | `GET` | `/api/docs/` | Documentação interativa (Swagger UI) |
 | `GET` | `/api/redoc/` | Documentação em formato de leitura (ReDoc) |

@@ -14,6 +14,11 @@ urlpatterns = [
     ),
     path("<uuid:pk>/edit/", views.MatchUpdateView.as_view(), name="update"),
     path("<uuid:pk>/sheet/", views.MatchSheetView.as_view(), name="sheet"),
+    path(
+        "<uuid:pk>/control/",
+        views.MatchControlView.as_view(),
+        name="control",
+    ),
     path("<uuid:pk>/live/", views.MatchLiveView.as_view(), name="live"),
     path(
         "<uuid:pk>/lineup/<str:side>/",
