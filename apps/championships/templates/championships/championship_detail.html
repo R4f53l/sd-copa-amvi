@@ -13,8 +13,9 @@
 
 <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <div>
-    <div class="d-flex align-items-center gap-2">
-      <h1 class="h3 mb-0">🏆 {{ championship }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <span class="icon-tile">{% icon "trophy" "icon-lg" %}</span>
+      <h1 class="h3 mb-0">{{ championship }}</h1>
       <span class="status-pill {% if championship.status == 'ONGOING' %}is-live{% elif championship.status == 'FINISHED' %}is-finished{% else %}is-scheduled{% endif %}">
         {{ championship.get_status_display }}
       </span>
@@ -27,20 +28,20 @@
   </div>
   {% if can_manage %}
     <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-primary" href="{% url 'championships:teams' championship.pk %}">🛡️ {% translate "Enroll teams" %}</a>
-      <a class="btn btn-outline-primary" href="{% url 'matches:create' championship.pk %}">+ {% translate "New match" %}</a>
-      <a class="btn btn-outline-secondary" href="{% url 'championships:update' championship.pk %}">✏️ {% translate "Edit" %}</a>
+      <a class="btn btn-primary" href="{% url 'championships:teams' championship.pk %}">{% icon "shield" %}{% translate "Enroll teams" %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'matches:create' championship.pk %}">{% icon "plus" %}{% translate "New match" %}</a>
+      <a class="btn btn-outline-secondary" href="{% url 'championships:update' championship.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
     </div>
   {% endif %}
 </div>
 
 <div class="card mb-4">
-  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-    <h2 class="h6 fw-bold mb-0">{% translate "Enrolled teams and standings" %}</h2>
+  <div class="card-header py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">{% icon "standings" %}{% translate "Enrolled teams and standings" %}</h2>
     <span class="text-body-secondary small">{{ team_entries|length }} {% translate "teams" %}</span>
   </div>
   <div class="table-responsive">
-    <table class="table align-middle mb-0">
+    <table class="table table-hover align-middle mb-0 standings">
       <thead class="table-light small">
         <tr>
           <th style="width: 3.5rem">#</th>
@@ -75,7 +76,7 @@
               </div>
             </td>
             <td>{% if entry.group %}<span class="badge text-bg-light border">{{ entry.group }}</span>{% else %}—{% endif %}</td>
-            <td class="text-center fw-bold">{{ entry.points }}</td>
+            <td class="text-center pts">{{ entry.points }}</td>
             <td class="text-center">{{ entry.played }}</td>
             <td class="text-center">{{ entry.wins }}</td>
             <td class="text-center">{{ entry.draws }}</td>
@@ -84,19 +85,19 @@
             <td class="text-center">{{ entry.goals_against }}</td>
             <td class="text-center">{{ entry.goal_difference }}</td>
             <td class="text-center">
-              <span class="badge rounded-pill text-bg-secondary">{{ entry.active_players }} / {{ championship.max_players_per_team }}</span>
+              <span class="badge text-bg-light border">{{ entry.active_players }} / {{ championship.max_players_per_team }}</span>
             </td>
             <td class="text-end">
               <div class="d-flex justify-content-end gap-1">
                 <form method="post" action="{% url 'championships:favorite' championship.pk %}">
                   {% csrf_token %}
                   {% if entry.is_favorite %}
-                    <button class="btn btn-sm btn-warning" type="submit" name="entry_id" value="">★</button>
+                    <button class="btn btn-sm btn-warning btn-icon" type="submit" name="entry_id" value="" aria-pressed="true" aria-label="{{ entry.team.name }}">{% icon "star-fill" %}</button>
                   {% else %}
-                    <button class="btn btn-sm btn-outline-warning" type="submit" name="entry_id" value="{{ entry.pk }}">☆</button>
+                    <button class="btn btn-sm btn-outline-warning btn-icon" type="submit" name="entry_id" value="{{ entry.pk }}" aria-pressed="false" aria-label="{{ entry.team.name }}">{% icon "star" %}</button>
                   {% endif %}
                 </form>
-                <a class="btn btn-sm btn-outline-primary" href="{% url 'championships:roster' championship.pk entry.pk %}">🏃 {% translate "Players" %}</a>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'championships:roster' championship.pk entry.pk %}">{% icon "player" %}{% translate "Players" %}</a>
               </div>
             </td>
           </tr>
@@ -114,7 +115,7 @@
 
 {% if knockout_matches %}
 <section class="card mb-4">
-  <div class="card-header bg-white py-3"><h2 class="h6 fw-bold mb-0">{% translate "Knockout stage" %}</h2></div>
+  <div class="card-header py-3"><h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">{% icon "trophy" %}{% translate "Knockout stage" %}</h2></div>
   <div class="list-group list-group-flush">
     {% for match in knockout_matches %}
       <div class="list-group-item d-flex flex-wrap justify-content-between gap-2">

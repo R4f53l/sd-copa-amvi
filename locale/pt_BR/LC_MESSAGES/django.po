@@ -1092,8 +1092,8 @@ msgstr ""
 "súmula."
 
 #: apps/matches/templates/matches/match_sheet.html
-msgid "1. Choose what happened:"
-msgstr "1. Escolha o que aconteceu:"
+msgid "Choose what happened"
+msgstr "Escolha o que aconteceu"
 
 #: apps/matches/templates/matches/match_sheet.html
 msgid "Most recent first"
@@ -1105,8 +1105,8 @@ msgstr "Por quê? Ex.: impedimento"
 
 #: apps/matches/templates/matches/match_sheet.html
 #, python-format
-msgid "2. Fill in the details of “%(name)s”:"
-msgstr "2. Preencha os detalhes de “%(name)s”:"
+msgid "Fill in the details of “%(name)s”"
+msgstr "Preencha os detalhes de “%(name)s”"
 
 #: templates/base.html
 msgid "Championships"

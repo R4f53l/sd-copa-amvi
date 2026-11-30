@@ -10,7 +10,7 @@
     <p class="text-body-secondary mb-0 small">{% translate "Editions, rules, enrolled teams and player rosters." %}</p>
   </div>
   {% if can_manage %}
-    <a class="btn btn-primary" href="{% url 'championships:create' %}">+ {% translate "New championship" %}</a>
+    <a class="btn btn-primary" href="{% url 'championships:create' %}">{% icon "plus" %}{% translate "New championship" %}</a>
   {% endif %}
 </div>
 
@@ -32,7 +32,7 @@
     <div class="col-4 col-md-3 d-flex gap-1">
       <button class="btn btn-outline-primary flex-fill" type="submit">{% translate "Filter" %}</button>
       {% if querystring %}
-        <a class="btn btn-link px-2" href="{% url 'championships:list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">✕</a>
+        <a class="btn btn-link px-2" href="{% url 'championships:list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">{% icon "x" %}</a>
       {% endif %}
     </div>
   </div>
@@ -46,7 +46,7 @@
           <div>
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <h2 class="h5 fw-bold mb-0">
-                <a class="text-reset text-decoration-none" href="{% url 'championships:detail' championship.pk %}">🏆 {{ championship.name }}</a>
+                <a class="text-reset text-decoration-none" href="{% url 'championships:detail' championship.pk %}">{{ championship.name }}</a>
               </h2>
               <span class="status-pill {% if championship.status == 'ONGOING' %}is-live{% elif championship.status == 'FINISHED' %}is-finished{% else %}is-scheduled{% endif %}">
                 {{ championship.get_status_display }}
@@ -62,11 +62,11 @@
             {% endif %}
           </div>
           <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-            <span class="small fw-semibold">🛡️ {{ championship.team_count }} {% translate "teams" %}</span>
+            <span class="small fw-semibold">{% icon "shield" %}{{ championship.team_count }} {% translate "teams" %}</span>
             <div class="d-flex gap-2">
               <a class="btn btn-sm btn-primary" href="{% url 'championships:detail' championship.pk %}">{% if can_manage %}{% translate "Manage" %}{% else %}{% translate "View details" %}{% endif %}</a>
               {% if can_manage %}
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'championships:update' championship.pk %}">✏️ {% translate "Edit" %}</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'championships:update' championship.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
               {% endif %}
             </div>
           </div>

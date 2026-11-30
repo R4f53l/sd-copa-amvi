@@ -12,7 +12,7 @@
     <p class="text-body-secondary mb-0 small">{% translate "Clubs and municipal teams registered in the system." %}</p>
   </div>
   {% if can_manage %}
-    <a class="btn btn-primary" href="{% url 'teams:team_create' %}">+ {% translate "New team" %}</a>
+    <a class="btn btn-primary" href="{% url 'teams:team_create' %}">{% icon "plus" %}{% translate "New team" %}</a>
   {% endif %}
 </div>
 
@@ -34,7 +34,7 @@
     <div class="col-4 col-md-3 d-flex gap-1">
       <button class="btn btn-outline-primary flex-fill" type="submit">{% translate "Filter" %}</button>
       {% if querystring %}
-        <a class="btn btn-link px-2" href="{% url 'teams:team_list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">✕</a>
+        <a class="btn btn-link px-2" href="{% url 'teams:team_list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">{% icon "x" %}</a>
       {% endif %}
     </div>
   </div>
@@ -77,7 +77,7 @@
             </td>
             {% if can_manage %}
               <td class="text-end">
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'teams:team_update' team.pk %}">✏️ {% translate "Edit" %}</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'teams:team_update' team.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
               </td>
             {% endif %}
           </tr>

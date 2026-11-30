@@ -14,7 +14,7 @@
   {% if can_manage %}
     <div class="dropdown">
       <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        + {% translate "New match" %}
+        {% icon "plus" %}{% translate "New match" %}
       </button>
       <ul class="dropdown-menu dropdown-menu-end shadow">
         <li><h6 class="dropdown-header">{% translate "Choose the championship" %}</h6></li>
@@ -28,7 +28,7 @@
   {% endif %}
 </div>
 
-<form method="get" class="card card-body mb-4">
+<form method="get" class="card card-body filter-bar mb-4">
   <div class="row g-2 align-items-end">
     <div class="col-12 col-md-6 col-lg-3">
       <label class="form-label small fw-semibold" for="{{ form.championship.id_for_label }}">{{ form.championship.label }}</label>
@@ -51,9 +51,9 @@
       {{ form.q }}
     </div>
     <div class="col-12 col-md-4 col-lg-2 d-flex gap-1">
-      <button class="btn btn-outline-primary flex-fill" type="submit">{% translate "Filter" %}</button>
+      <button class="btn btn-primary flex-fill" type="submit">{% icon "filter" %}{% translate "Filter" %}</button>
       {% if querystring %}
-        <a class="btn btn-link px-2" href="{% url 'matches:list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">✕</a>
+        <a class="btn btn-link px-2" href="{% url 'matches:list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">{% icon "x" %}</a>
       {% endif %}
     </div>
   </div>
@@ -61,7 +61,7 @@
 
 {% regroup matches by championship as by_championship %}
 {% for group in by_championship %}
-  <h2 class="h5 fw-bold mt-4 mb-2">🏆 {{ group.grouper }}</h2>
+  <h2 class="group-title">{% icon "trophy" %}{{ group.grouper }}</h2>
   {% regroup group.list by round_number as by_round %}
   {% for round in by_round %}
     <div class="section-title mt-3 mb-2">
@@ -74,13 +74,13 @@
     </div>
   {% endfor %}
 {% empty %}
-  <div class="card card-body text-center py-5">
-    <div class="display-6 mb-2" aria-hidden="true">🗓️</div>
-    <p class="fw-semibold mb-1">{% translate "No matches found." %}</p>
-    <p class="text-body-secondary small mb-0">
+  <div class="card"><div class="empty-state">
+    <span class="icon-tile">{% icon "calendar" %}</span>
+    <p class="title">{% translate "No matches found." %}</p>
+    <p class="small">
       {% if querystring %}{% translate "Try clearing the filters." %}{% elif public_mode %}{% translate "There are no matches scheduled yet." %}{% elif can_manage %}{% translate "Use “New match” to schedule the first one." %}{% else %}{% translate "You have not been assigned to any match yet." %}{% endif %}
     </p>
-  </div>
+  </div></div>
 {% endfor %}
 
 {% include "includes/pagination.html" %}

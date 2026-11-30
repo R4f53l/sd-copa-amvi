@@ -18,7 +18,7 @@
     <div>
       <h1 class="h3 mb-0">{{ entry.team.name }}</h1>
       <p class="text-body-secondary small mb-0">
-        🏆 {{ championship }} · {{ active_count }} / {{ max_players }} {% translate "active players" %}
+        {% icon "trophy" %}{{ championship }} · {{ active_count }} / {{ max_players }} {% translate "active players" %}
       </p>
     </div>
   </div>
@@ -43,7 +43,7 @@
               <div class="col-6">{% include "includes/field.html" with field=form.released_on %}</div>
             </div>
             <div class="d-grid">
-              <button class="btn btn-primary" type="submit">✔ {% translate "Register player" %}</button>
+              <button class="btn btn-primary" type="submit">{% icon "check" %}{% translate "Register player" %}</button>
             </div>
           </form>
         </div>
@@ -86,7 +86,7 @@
                 {% if can_manage %}
                   <td class="text-end">
                     <a class="btn btn-sm btn-outline-secondary" href="{% url 'championships:registration_update' championship.pk entry.pk reg.pk %}">
-                      ✏️ {% translate "Edit" %}
+                      {% icon "pencil" %}{% translate "Edit" %}
                     </a>
                   </td>
                 {% endif %}
