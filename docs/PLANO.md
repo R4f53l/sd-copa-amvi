@@ -193,8 +193,9 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 **Dev 1**
 - [x] CI no GitHub Actions (testes e ruff) (feito em 29/11): também roda `check --deploy`, `makemigrations --check` e o build da imagem. Os 5 testes e os 27 erros de ruff que já falhavam na `main` foram corrigidos
 - [x] Backup automático do Postgres (feito em 29/11): serviço `backup`, diário, 7 dias; restauração com `deploy/scripts/restore.sh`
-- [ ] Antes do deploy, corrigir a detecção de falhas do `pg_dump` no script de backup e ensaiar a restauração em um banco de teste. Hoje o pipeline verifica o resultado do `gzip` e pode registrar um dump incompleto como sucesso.
-- [ ] Proteger a primeira emissão do HTTPS contra reexecução quando já houver um certificado. O script atual remove os arquivos do domínio no processo de emissão.
+- [x] Publicar o backup diário ou manual somente após o sucesso do `pg_dump` e descartar o arquivo parcial em caso de falha.
+- [ ] Ensaiar a restauração de um backup em um banco de teste antes do deploy.
+- [x] Preservar os arquivos existentes do Certbot ao executar novamente o script de primeira emissão do HTTPS.
 - [x] Documentar o processo de migração e carga inicial (artefato obrigatório): [`MIGRACAO.md`](MIGRACAO.md)
 
 **Dev 2**

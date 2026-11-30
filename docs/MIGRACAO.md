@@ -120,7 +120,7 @@ Para levar os dados do servidor para o computador (ou para outro servidor):
 ```bash
 # No servidor: gera o dump
 docker compose -f docker-compose.prod.yml exec backup \
-  sh -c 'pg_dump --no-owner --clean --if-exists | gzip > /backups/export.sql.gz'
+  sh /backup.sh /backups/export.sql.gz
 
 # No computador: copia e restaura no Postgres do docker compose de desenvolvimento
 scp usuario@servidor:sd-copa-amvi/backups/export.sql.gz .

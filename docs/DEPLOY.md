@@ -88,12 +88,14 @@ Preencha no `.env`:
 docker compose -f docker-compose.prod.yml up -d --build db redis web
 
 # Emite o certificado HTTPS e sobe o Nginx
-#   (para testar sem gastar o limite do Let's Encrypt: STAGING=1 sh ...)
+# Para simular a emissão antes, use STAGING=1 sh deploy/scripts/init-letsencrypt.sh
 sh deploy/scripts/init-letsencrypt.sh
 
 # Sobe o restante (renovação do certificado e backup)
 docker compose -f docker-compose.prod.yml up -d
 ```
+
+Na primeira emissão, deixe a porta 80 livre para o Certbot. O modo `STAGING=1` testa o desafio sem salvar o certificado. A execução normal sobe o Nginx após a emissão. Se já houver arquivos do Certbot para o domínio, o script preserva esses arquivos e encerra. As renovações usam o Nginx em execução.
 
 Depois, faça a carga inicial descrita em [`docs/MIGRACAO.md`](MIGRACAO.md) (superusuário, municípios e dados).
 
@@ -136,7 +138,7 @@ O serviço `backup` grava um dump por dia em `./backups/copa_amvi-AAAAMMDD-HHMMS
 ```bash
 # Backup manual, agora
 docker compose -f docker-compose.prod.yml exec backup \
-  sh -c 'pg_dump --no-owner --clean --if-exists | gzip > /backups/manual-$(date +%Y%m%d-%H%M).sql.gz'
+  sh /backup.sh "/backups/manual-$(date +%Y%m%d-%H%M%S).sql.gz"
 
 # Restaurar (pede confirmação e substitui o banco atual)
 sh deploy/scripts/restore.sh backups/copa_amvi-20261201-030000.sql.gz
