@@ -1670,3 +1670,111 @@ msgstr "Fundado em %(year)s"
 #, python-format
 msgid "%(capacity)s seats"
 msgstr "%(capacity)s lugares"
+
+#: apps/accounts/templates/accounts/password_reset_complete.html
+msgid "Password changed successfully!"
+msgstr "Senha alterada com sucesso!"
+
+#: apps/accounts/templates/accounts/password_reset_complete.html
+msgid "Your account has been updated. You can now log in with your new password."
+msgstr "Sua conta foi atualizada. Você já pode entrar com a nova senha."
+
+#: apps/accounts/templates/accounts/password_reset_complete.html
+msgid "Go to login"
+msgstr "Ir para o login"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "New password"
+msgstr "Nova senha"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "Set a new password"
+msgstr "Cadastrar nova senha"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "Enter your new password below and confirm it to finish."
+msgstr "Digite sua nova senha abaixo e confirme para concluir a alteração."
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "Please fix the errors below."
+msgstr "Por favor, corrija os erros abaixo."
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "Invalid or expired link"
+msgstr "Link inválido ou expirado"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "This password reset link has already been used or has expired. Request a new one if needed."
+msgstr "O link de redefinição de senha já foi utilizado ou perdeu a validade. Solicite um novo link se necessário."
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html
+msgid "Request a new link"
+msgstr "Pedir novo link"
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "E-mail sent"
+msgstr "E-mail enviado"
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "E-mail sent!"
+msgstr "E-mail enviado!"
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "If the address you entered is registered, you will receive a link with instructions to reset your password."
+msgstr "Se o endereço informado estiver cadastrado, você receberá um link com instruções para redefinir sua senha."
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "Development tip:"
+msgstr "Dica de desenvolvimento:"
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "e-mails are printed to the terminal in this environment. Look for the link in the terminal running the server."
+msgstr "neste ambiente os e-mails são impressos no terminal. Procure o link no terminal onde o servidor está rodando."
+
+#: apps/accounts/templates/accounts/password_reset_done.html apps/accounts/templates/accounts/password_reset_form.html
+msgid "Back to login"
+msgstr "Voltar para o login"
+
+#: apps/accounts/templates/accounts/password_reset_form.html
+msgid "Reset password"
+msgstr "Recuperar senha"
+
+#: apps/accounts/templates/accounts/password_reset_form.html
+msgid "Enter your registered e-mail and we will send you a recovery link."
+msgstr "Informe o seu e-mail cadastrado para enviarmos o link de recuperação."
+
+#: apps/accounts/templates/accounts/password_reset_form.html
+msgid "Please enter a valid e-mail address."
+msgstr "Por favor, insira um endereço de e-mail válido."
+
+#: apps/accounts/templates/accounts/password_reset_form.html
+msgid "E-mail"
+msgstr "E-mail"
+
+#: apps/accounts/templates/accounts/password_reset_form.html
+msgid "name@example.com"
+msgstr "nome@exemplo.com"
+
+#: apps/accounts/templates/accounts/password_reset_form.html
+msgid "Send instructions"
+msgstr "Enviar instruções"
+
+#: apps/accounts/templates/accounts/password_reset_email.html
+msgid "Hello,"
+msgstr "Olá,"
+
+#: apps/accounts/templates/accounts/password_reset_email.html
+msgid "You asked to reset your Copa AMVI password. Click the link below:"
+msgstr "Você solicitou a redefinição de senha da Copa AMVI. Clique no link abaixo:"
+
+#: apps/accounts/templates/accounts/password_reset_email.html
+msgid "If you did not ask for this, ignore this e-mail."
+msgstr "Se você não solicitou, ignore este e-mail."
+
+#: apps/accounts/templates/accounts/password_reset_subject.txt
+msgid "[Copa AMVI] Password reset"
+msgstr "[Copa AMVI] Redefinição de senha"
+
+#: templates/registration/login.html
+msgid "Forgot your password?"
+msgstr "Esqueceu a senha?"
