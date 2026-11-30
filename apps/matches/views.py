@@ -25,6 +25,7 @@ from .forms import (
     MatchEventForm,
     MatchFilterForm,
     MatchForm,
+    WalkoverForm,
 )
 from .models import EventType, Match, MatchEvent, MatchEventParticipant
 from .permissions import (
@@ -361,6 +362,11 @@ class MatchSheetView(MatchOfficialRequiredMixin, TemplateView):
             event_type=event_type,
             event_form=kwargs.get("event_form")
             or self.get_event_form(event_type),
+            period_actions=[
+                (status, status.label)
+                for status in services.NEXT_PERIODS.get(match.status, ())
+            ],
+            walkover_form=WalkoverForm(),
         )
         return context
 
@@ -422,6 +428,45 @@ class EventCancelView(MatchOfficialRequiredMixin, View):
                 request,
                 _("Event %(event)s canceled.") % {"event": event.event_type},
             )
+        return redirect("matches:sheet", pk=self.match.pk)
+
+
+class MatchControlView(MatchOfficialRequiredMixin, View):
+    """Handle period changes, final whistle and administrative walkovers."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        action = request.POST.get("action")
+        try:
+            if action == "advance":
+                services.advance_period(self.match, request.POST.get("target"))
+                messages.success(request, _("Match period updated."))
+            elif action == "finish":
+                services.finish_match(self.match)
+                messages.success(
+                    request, _("Match finished and standings updated.")
+                )
+            elif action == "walkover":
+                form = WalkoverForm(request.POST)
+                if not form.is_valid():
+                    messages.error(
+                        request, _("Enter a valid walkover score.")
+                    )
+                    return redirect("matches:sheet", pk=self.match.pk)
+                services.finish_match(
+                    self.match,
+                    walkover=True,
+                    home_score=form.cleaned_data["home_score"],
+                    away_score=form.cleaned_data["away_score"],
+                )
+                messages.success(
+                    request, _("Walkover recorded and standings updated.")
+                )
+            else:
+                messages.error(request, _("Unknown match action."))
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
         return redirect("matches:sheet", pk=self.match.pk)
 
 

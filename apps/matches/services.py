@@ -6,6 +6,10 @@ Views (and later the REST API) call these functions instead of touching
 the models directly, so every entry point enforces the same rules.
 """
 
+import logging
+
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -15,6 +19,8 @@ from django.utils.translation import gettext_lazy as _
 from apps.championships.models import PlayerRegistration
 
 from .models import EventType, Lineup, Match, MatchEvent, MatchEventParticipant
+
+logger = logging.getLogger(__name__)
 
 # Laws of the Game: a match cannot start with fewer than 7 players.
 MIN_STARTERS = 7
@@ -30,7 +36,41 @@ SHOOTOUT_GOAL = "shootout-goal"
 
 LOCKED_STATUSES = frozenset({Match.Status.FINISHED, Match.Status.CANCELED})
 
+NEXT_PERIODS = {
+    Match.Status.SCHEDULED: (Match.Status.FIRST_HALF,),
+    Match.Status.FIRST_HALF: (Match.Status.HALF_TIME,),
+    Match.Status.HALF_TIME: (Match.Status.SECOND_HALF,),
+    Match.Status.SECOND_HALF: (Match.Status.EXTRA_TIME, Match.Status.FINISHED),
+    Match.Status.EXTRA_TIME: (Match.Status.PENALTIES, Match.Status.FINISHED),
+    Match.Status.PENALTIES: (Match.Status.FINISHED,),
+}
 
+
+def _match_group_name(match_id):
+    return f"match-{match_id}"
+
+
+async def _send_match_update(match_id):
+    channel_layer = get_channel_layer()
+    if channel_layer is not None:
+        await channel_layer.group_send(
+            _match_group_name(match_id), {"type": "match.updated"}
+        )
+
+
+def broadcast_match_update(match_id):
+    """Notify live viewers only after the database transaction commits."""
+    if get_channel_layer() is not None:
+        try:
+            async_to_sync(_send_match_update)(match_id)
+        except Exception:  # noqa: BLE001 - live updates must not fail saves
+            logger.exception(
+                "Could not broadcast update for match %s", match_id
+            )
+
+
+def _broadcast_on_commit(match_id):
+    transaction.on_commit(lambda: broadcast_match_update(match_id))
 def is_locked(match):
     """Finished or canceled matches have a closed match sheet."""
     return match.status in LOCKED_STATUSES
@@ -125,7 +165,16 @@ def validate_participants(match, event_type, team, participants):
     """
     errors = {}
     seen = {}
+    allowed_roles = {role.pk: role for role in event_type.allowed_roles.all()}
+    for role in participants:
+        if role.pk not in allowed_roles:
+            errors[role.code] = _("This role is not allowed for this event.")
+    for role in allowed_roles.values():
+        if role not in participants and role.code not in OPTIONAL_ROLES:
+            errors[role.code] = _("This field is required.")
     for role, lineup in participants.items():
+        if role.pk not in allowed_roles:
+            continue
         if lineup is None:
             if role.code not in OPTIONAL_ROLES:
                 errors[role.code] = _("This field is required.")
@@ -220,7 +269,106 @@ def cancel_event(event, *, reason, canceled_by=None):
     return event
 
 
-def recompute_score(match):
+@transaction.atomic
+def advance_period(match, target_status):
+    """Move a match through its permitted periods, rejecting invalid jumps."""
+    match = Match.objects.select_for_update().get(pk=match.pk)
+    allowed = NEXT_PERIODS.get(match.status, ())
+    if target_status not in allowed or target_status == Match.Status.FINISHED:
+        raise ValidationError(_("This period transition is not allowed."))
+    fields = ["status", "updated_at"]
+    if target_status == Match.Status.FIRST_HALF and match.started_at is None:
+        match.started_at = timezone.now()
+        fields.append("started_at")
+    match.status = target_status
+    match.save(update_fields=fields)
+    _broadcast_on_commit(match.pk)
+    return match
+
+
+@transaction.atomic
+def finish_match(
+    match, *, walkover=False, home_score=None, away_score=None
+):
+    """Close a match and atomically refresh standings and suspensions.
+
+    Walkover scores are explicit because the competition regulations define
+    the administrative result.
+    """
+    from apps.championships.services import recompute_standings
+
+    match = Match.objects.select_for_update().select_related(
+        "championship"
+    ).get(pk=match.pk)
+    if match.status in LOCKED_STATUSES:
+        raise ValidationError(_("This match is already closed."))
+
+    if walkover:
+        if match.status != Match.Status.SCHEDULED:
+            raise ValidationError(
+                _("A walkover can only be recorded before the match starts.")
+            )
+        if (
+            home_score is None
+            or away_score is None
+            or home_score == away_score
+        ):
+            raise ValidationError(
+                _("A walkover needs an explicit, non-draw score.")
+            )
+        if match.events.filter(is_canceled=False).exists():
+            raise ValidationError(
+                _("A walkover cannot include recorded match events.")
+            )
+        if not (0 <= home_score <= 99 and 0 <= away_score <= 99):
+            raise ValidationError(
+                _("Walkover scores must be between 0 and 99.")
+            )
+        match.home_score = home_score
+        match.away_score = away_score
+        match.home_penalty_score = None
+        match.away_penalty_score = None
+        match.is_walkover = True
+        match.status = Match.Status.FINISHED
+        match.finished_at = timezone.now()
+        fields = [
+            "home_score",
+            "away_score",
+            "home_penalty_score",
+            "away_penalty_score",
+            "is_walkover",
+            "status",
+            "finished_at",
+            "updated_at",
+        ]
+        if match.started_at is None:
+            match.started_at = match.finished_at
+            fields.append("started_at")
+        match.save(update_fields=fields)
+    else:
+        recompute_score(match, notify=False)
+        if Match.Status.FINISHED not in NEXT_PERIODS.get(match.status, ()):
+            raise ValidationError(_("The match cannot be finished yet."))
+        if match.status == Match.Status.PENALTIES and (
+            match.home_penalty_score is None
+            or match.away_penalty_score is None
+            or match.home_penalty_score == match.away_penalty_score
+        ):
+            raise ValidationError(
+                _(
+                    "A penalty shoot-out must have a winner before finishing."
+                )
+            )
+        match.status = Match.Status.FINISHED
+        match.finished_at = timezone.now()
+        match.save(update_fields=["status", "finished_at", "updated_at"])
+
+    recompute_standings(match.championship)
+    _broadcast_on_commit(match.pk)
+    return match
+
+
+def recompute_score(match, *, notify=True):
     """
     Rebuild the consolidated score from the non-canceled events.
 
@@ -262,3 +410,5 @@ def recompute_score(match):
             "updated_at",
         ]
     )
+    if notify:
+        _broadcast_on_commit(match.pk)

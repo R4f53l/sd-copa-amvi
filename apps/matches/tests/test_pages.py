@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -11,6 +12,7 @@ from apps.championships.models import (
     PlayerRegistration,
 )
 from apps.matches import services
+from apps.matches.forms import MatchForm
 from apps.matches.models import EventType, Lineup, Match, MatchEvent
 from apps.teams.models import City, Player, Team
 
@@ -232,6 +234,10 @@ class MatchFormTests(MatchPagesTestCase):
         self.assertEqual(match.championship, self.championship)
         self.assertEqual(match.status, Match.Status.SCHEDULED)
 
+    def test_match_status_is_not_editable_in_fixture_form(self):
+        form = MatchForm(championship=self.championship, instance=self.match)
+        self.assertNotIn("status", form.fields)
+
     def test_home_and_away_must_differ(self):
         response = self.client.post(
             self.url, self.payload(away_team=str(self.home.pk))
@@ -346,7 +352,6 @@ class LineupTests(MatchPagesTestCase):
         self.client.post(self.url, self.lineup_post_data(self.home))
         self.assertFalse(self.match.lineups.exists())
 
-
 class MatchEventTests(MatchPagesTestCase):
     def setUp(self):
         self.set_lineups()
@@ -401,6 +406,10 @@ class MatchEventTests(MatchPagesTestCase):
         self.assertFalse(MatchEvent.objects.exists())
 
     def test_cancel_event_restores_the_score(self):
+        Match.objects.filter(pk=self.match.pk).update(
+            status=Match.Status.FIRST_HALF
+        )
+        self.match.refresh_from_db()
         self.post_event(
             "goal", team=self.home, scorer=self.lineup_of(self.home, 9)
         )
@@ -450,6 +459,154 @@ class MatchEventTests(MatchPagesTestCase):
             "goal", team=self.home, scorer=self.lineup_of(self.home, 9)
         )
         self.assertFalse(MatchEvent.objects.exists())
+
+    def test_service_rejects_missing_required_event_role(self):
+        with self.assertRaises(ValidationError):
+            services.record_event(
+                self.match,
+                event_type=EventType.objects.get(code="goal"),
+                team=self.home,
+                period=1,
+                minute=10,
+                recorded_by=self.official,
+                participants={},
+            )
+
+    def test_service_rejects_role_not_allowed_for_event_type(self):
+        from apps.matches.models import EventRole
+
+        with self.assertRaises(ValidationError):
+            services.record_event(
+                self.match,
+                event_type=EventType.objects.get(code="goal"),
+                team=self.home,
+                period=1,
+                minute=10,
+                recorded_by=self.official,
+                participants={
+                    EventRole.objects.get(code="booked-player"):
+                        self.lineup_of(self.home, 9)
+                },
+            )
+
+    def test_period_transitions_follow_match_order(self):
+        for target in (
+            Match.Status.FIRST_HALF,
+            Match.Status.HALF_TIME,
+            Match.Status.SECOND_HALF,
+            Match.Status.EXTRA_TIME,
+            Match.Status.PENALTIES,
+        ):
+            services.advance_period(self.match, target)
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, Match.Status.PENALTIES)
+        self.assertIsNotNone(self.match.started_at)
+
+    def test_invalid_period_transition_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            services.advance_period(self.match, Match.Status.SECOND_HALF)
+
+    def test_finishing_match_recomputes_standings_and_closes_sheet(self):
+        self.post_event(
+            "goal", team=self.home, scorer=self.lineup_of(self.home, 9)
+        )
+        services.advance_period(self.match, Match.Status.FIRST_HALF)
+        services.advance_period(self.match, Match.Status.HALF_TIME)
+        services.advance_period(self.match, Match.Status.SECOND_HALF)
+        services.finish_match(self.match)
+        self.match.refresh_from_db()
+        self.home.refresh_from_db()
+        self.away.refresh_from_db()
+        self.assertEqual(self.match.status, Match.Status.FINISHED)
+        self.assertIsNotNone(self.match.finished_at)
+        self.assertEqual((self.home.points, self.away.points), (3, 0))
+        self.assertEqual((self.home.rank, self.away.rank), (1, 2))
+
+    def test_penalties_must_have_a_winner_to_finish(self):
+        services.advance_period(self.match, Match.Status.FIRST_HALF)
+        services.advance_period(self.match, Match.Status.HALF_TIME)
+        services.advance_period(self.match, Match.Status.SECOND_HALF)
+        services.advance_period(self.match, Match.Status.EXTRA_TIME)
+        services.advance_period(self.match, Match.Status.PENALTIES)
+        with self.assertRaises(ValidationError):
+            services.finish_match(self.match)
+
+    def test_winner_after_penalties_finishes_and_recomputes_standings(self):
+        for target in (
+            Match.Status.FIRST_HALF,
+            Match.Status.HALF_TIME,
+            Match.Status.SECOND_HALF,
+            Match.Status.EXTRA_TIME,
+            Match.Status.PENALTIES,
+        ):
+            services.advance_period(self.match, target)
+        for team, shirt in ((self.home, 9), (self.away, 9), (self.home, 10)):
+            services.record_event(
+                self.match,
+                event_type=EventType.objects.get(code="shootout-goal"),
+                team=team,
+                period=MatchEvent.Period.PENALTIES,
+                minute=0,
+                recorded_by=self.official,
+                participants={
+                    self._event_role("penalty-taker"):
+                        self.lineup_of(team, shirt)
+                },
+            )
+        services.finish_match(self.match)
+        self.match.refresh_from_db()
+        self.home.refresh_from_db()
+        self.assertEqual(self.match.status, Match.Status.FINISHED)
+        self.assertEqual(
+            (self.match.home_penalty_score, self.match.away_penalty_score),
+            (2, 1),
+        )
+        self.assertEqual(self.home.points, 3)
+
+    def test_walkover_uses_explicit_score_and_updates_standings(self):
+        services.finish_match(
+            self.match, walkover=True, home_score=3, away_score=0
+        )
+        self.match.refresh_from_db()
+        self.home.refresh_from_db()
+        self.assertTrue(self.match.is_walkover)
+        self.assertEqual(
+            (self.match.home_score, self.match.away_score), (3, 0)
+        )
+        self.assertEqual(self.home.points, 3)
+
+    def test_extra_time_event_is_included_in_final_score_and_table(self):
+        for target in (
+            Match.Status.FIRST_HALF,
+            Match.Status.HALF_TIME,
+            Match.Status.SECOND_HALF,
+            Match.Status.EXTRA_TIME,
+        ):
+            services.advance_period(self.match, target)
+        services.record_event(
+            self.match,
+            event_type=EventType.objects.get(code="goal"),
+            team=self.home,
+            period=MatchEvent.Period.EXTRA_TIME_FIRST,
+            minute=4,
+            recorded_by=self.official,
+            participants={
+                self._event_role("scorer"): self.lineup_of(self.home, 9)
+            },
+        )
+        services.finish_match(self.match)
+        self.match.refresh_from_db()
+        self.home.refresh_from_db()
+        self.assertEqual(
+            (self.match.home_score, self.match.away_score), (1, 0)
+        )
+        self.assertEqual(self.home.points, 3)
+
+    @staticmethod
+    def _event_role(code):
+        from apps.matches.models import EventRole
+
+        return EventRole.objects.get(code=code)
 
     def test_event_types_are_seeded(self):
         self.assertTrue(EventType.objects.filter(code="goal").exists())

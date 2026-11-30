@@ -1,7 +1,15 @@
+import uuid
+
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
+from channels.routing import URLRouter
+from channels.testing import WebsocketCommunicator
+from django.test import SimpleTestCase
 from django.urls import reverse
 
 from apps.matches import services
 from apps.matches.models import EventRole, EventType, Match
+from apps.matches.routing import websocket_urlpatterns
 from apps.matches.tests.test_pages import MatchPagesTestCase
 from apps.matches.views import LIVE_REFRESH_SECONDS, UPCOMING_REFRESH_SECONDS
 
@@ -97,6 +105,16 @@ class BroadcastTests(MatchPagesTestCase):
         self.assertNotContains(response, "<iframe")
         self.assertContains(response, 'href="https://www.twitch.tv/copaamvi"')
 
+    def test_match_change_is_broadcast_after_commit(self):
+        channel_layer = get_channel_layer()
+        channel_name = async_to_sync(channel_layer.new_channel)()
+        group_name = f"match-{self.match.pk}"
+        async_to_sync(channel_layer.group_add)(group_name, channel_name)
+        with self.captureOnCommitCallbacks(execute=True):
+            services.advance_period(self.match, Match.Status.FIRST_HALF)
+        message = async_to_sync(channel_layer.receive)(channel_name)
+        self.assertEqual(message["type"], "match.updated")
+
 
 class HomeLiveTests(MatchPagesTestCase):
     def test_live_now_region_appears_when_a_match_starts(self):
@@ -111,3 +129,21 @@ class HomeLiveTests(MatchPagesTestCase):
         live = self.client.get(url).json()
         self.assertIn("live-title", live["regions"]["live-now"])
         self.assertNotEqual(empty["version"], live["version"])
+
+
+class MatchConsumerTests(SimpleTestCase):
+    async def test_group_notification_reaches_the_websocket(self):
+        match_id = uuid.uuid4()
+        communicator = WebsocketCommunicator(
+            URLRouter(websocket_urlpatterns), f"/ws/matches/{match_id}/"
+        )
+        connected, _ = await communicator.connect()
+        self.assertTrue(connected)
+        await get_channel_layer().group_send(
+            f"match-{match_id}", {"type": "match.updated"}
+        )
+        self.assertEqual(
+            await communicator.receive_json_from(timeout=1),
+            {"type": "match_update"},
+        )
+        await communicator.disconnect()
