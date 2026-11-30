@@ -10,7 +10,7 @@ Plano semanal para uma equipe de 4 desenvolvedores, alinhado às entregas da dis
 
 > Plano elaborado em 28/09/2026. Atualize os checkboxes conforme as tarefas forem concluídas.
 >
-> **Situação revisada em 24/11/2026** com base no código da `main` (PRs #1 a #9). Itens marcados como feitos foram conferidos no código; itens parciais indicam o que falta.
+> **Revisão de 30/11/2026.** A conferência inclui a `main` até o PR #11 e as alterações de infraestrutura desta branch. A validação em produção depende da VM e do domínio.
 
 ---
 
@@ -48,7 +48,8 @@ Cada dev é responsável por uma área do sistema durante todo o projeto:
 Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e inlines são obrigatórios).
 
 **Dev 1**
-- [ ] Criar o repositório no GitHub, com proteção da branch `main` e fluxo de PR
+- [x] Criar o repositório no GitHub e usar pull requests
+- [ ] Confirmar no GitHub se a proteção da branch `main` está ativa
 - [x] Criar o `docker-compose` de desenvolvimento (Postgres e Redis), para todos usarem Postgres
 - [x] Customizar o `UserAdmin`: fieldsets com o papel e filtro por papel (feito em 24/11; superusuários passam a ter o papel Administrador)
 
@@ -134,21 +135,20 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 ### S4 (21–27/10) — Serviços de domínio
 
 **Dev 1**
-- [ ] Dockerfile e compose de produção (Daphne, Postgres, Redis, Nginx)
-- [ ] Settings de produção: segurança e arquivos estáticos
-- [ ] **Primeiro deploy de teste na nuvem**
+- [x] Dockerfile e compose de produção (Daphne, Postgres, Redis, Nginx) (feito em 29/11): `Dockerfile`, `docker-compose.prod.yml`, `deploy/`
+- [x] Settings de produção: segurança e arquivos estáticos (feito em 29/11): HTTPS, HSTS, cookies seguros, estáticos com hash servidos pelo Nginx, cache no Redis
+- [ ] **Primeiro deploy de teste na nuvem** — criar a VM e validar o ambiente com [Docker Compose](../docker-compose.prod.yml).
 
 **Dev 2**
 - [x] `recompute_standings()`: pontos, vitórias, saldo, gols pró, confronto direto e cartões (implementado em `apps/championships/services.py`; requer integração com o fluxo de encerramento do Dev 3)
 - [x] Gravar a posição final em `ChampionshipTeam.rank` por grupo
-- [x] Testes de classificação e suspensão adicionados (execução pendente: dependências Python não estão instaladas neste ambiente)
+- [x] Testes de classificação e suspensão em `apps/championships/tests/test_services.py`
 
 **Dev 3**
-- [ ] `apps/matches/services.py`, com cada operação numa transação. Ao criar um evento junto com os participantes, validar aqui o papel e a presença do jogador na súmula, porque `MatchEventParticipant.clean()` só roda com o evento já salvo:
-  - [ ] registrar e cancelar eventos, atualizando placar e cartões
-  - [ ] avançar o período do jogo
-  - [ ] encerrar o jogo e consolidar a súmula
-- [ ] Testes
+- [x] Registrar e cancelar eventos em transação, validar a presença do jogador na súmula e recalcular o placar. Há testes de registro, cancelamento e disputa de pênaltis.
+- [ ] Validar no serviço os papéis permitidos e obrigatórios de cada tipo de evento. Hoje o formulário escolhe os papéis enviados ao serviço.
+- [ ] Avançar o período do jogo e testar as transições.
+- [ ] Encerrar o jogo, consolidar a súmula e chamar `recompute_standings()` para atualizar classificação, cartões e suspensões. Cobrir o fluxo completo com testes.
 
 **Dev 4**
 - [x] Consultas das estatísticas: artilharia, assistências e cartões (feito em 24/11): `apps/matches/stats.py`
@@ -157,8 +157,8 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 ### S5 (28/10–03/11) — Tempo real (02/11 é feriado)
 
 **Dev 1**
-- [ ] Domínio, DNS e HTTPS (Let's Encrypt)
-- [ ] E-mail SMTP real (Amazon SES, Brevo ou Gmail)
+- [ ] Domínio, DNS e HTTPS (Let's Encrypt) — HTTPS automatizado (`deploy/scripts/init-letsencrypt.sh` e renovação no serviço `certbot`); falta registrar o domínio e apontar o DNS
+- [ ] E-mail SMTP real (Amazon SES, Brevo ou Gmail) — basta preencher `EMAIL_URL` no `.env` do servidor (exemplos de Brevo e Gmail em `.env.production.example`); falta criar a conta
 
 **Dev 2**
 - [x] Suspensões por acúmulo de cartões (aplicadas ao recalcular classificação de jogos encerrados; liberação após cumprir suspensão ainda é administrativa)
@@ -176,7 +176,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 ### S6 (04–10/11) — APIs e internacionalização
 
 **Dev 1**
-- [ ] Internacionalização — **parcial**: seletor de idioma no layout ✅, modelos e telas de jogos, times, campeonatos e página inicial traduzidos ✅. Falta: as telas de senha (`apps/accounts/templates/accounts/password_*`) foram escritas com o texto-fonte em português; reescrever com texto em inglês e traduzir no `.po`, para funcionarem em inglês
+- [x] Internacionalização: seletor de idioma no layout, modelos e todas as telas traduzidos. As telas e o e-mail de recuperação de senha passaram a ter o texto-fonte em inglês com tradução no `.po` (29/11)
 
 **Dev 2**
 - [x] Endpoints DRF só de leitura para times, campeonatos e classificação
@@ -191,9 +191,12 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 ### S7 (11–17/11) — Qualidade
 
 **Dev 1**
-- [ ] CI no GitHub Actions (testes e ruff)
-- [ ] Backup automático do Postgres
-- [ ] Documentar o processo de migração e carga inicial (artefato obrigatório)
+- [x] CI no GitHub Actions (testes e ruff) (feito em 29/11): também roda `check --deploy`, `makemigrations --check` e o build da imagem. Os 5 testes e os 27 erros de ruff que já falhavam na `main` foram corrigidos
+- [x] Backup automático do Postgres (feito em 29/11): serviço `backup`, diário, 7 dias; restauração com `deploy/scripts/restore.sh`
+- [x] Publicar o backup diário ou manual somente após o sucesso do `pg_dump` e descartar o arquivo parcial em caso de falha.
+- [ ] Ensaiar a restauração de um backup em um banco de teste antes do deploy.
+- [x] Preservar os arquivos existentes do Certbot ao executar novamente o script de primeira emissão do HTTPS.
+- [x] Documentar o processo de migração e carga inicial para a entrega da disciplina (artefato mantido localmente).
 
 **Dev 2**
 - [x] Time favorito salvo na sessão e destacado na tabela (inclui visitantes anônimos)
@@ -207,7 +210,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 
 ### S8 (18–24/11) — Beta (20/11 é feriado)
 
-- [ ] **Dev 1:** monitoramento e logs em produção
+- [x] **Dev 1:** logs no stdout (`LOG_LEVEL`), erros 500 por e-mail (`ADMINS`) e monitoramento de `/healthz/` com `HEALTHCHECK` no Docker.
 - [ ] **Dev 2:** carga dos dados reais da Copa AMVI
 - [ ] **Dev 3:** simular um jogo completo, com o mesário usando o celular
 - [ ] **Dev 4:** coletar feedback e ajustar a interface

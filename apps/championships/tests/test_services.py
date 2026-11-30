@@ -66,6 +66,8 @@ class RecomputeStandingsTests(TestCase):
         self.create_finished_match(0, 1, (1, 0))
         self.create_finished_match(0, 2, (0, 10))
         self.create_finished_match(1, 2, (10, 0))
+        # Second leg: C beats A again, so only A and B are tied.
+        self.create_finished_match(2, 0, (1, 0))
 
         entries = recompute_standings(self.championship)
         by_team = {entry.team_id: entry for entry in entries}
@@ -73,8 +75,8 @@ class RecomputeStandingsTests(TestCase):
 
         self.assertEqual((a.points, b.points, c.points), (3, 3, 6))
         self.assertLess(a.rank, b.rank)
-        self.assertEqual((a.played, a.wins, a.losses), (2, 1, 1))
-        self.assertEqual((a.goals_for, a.goals_against), (1, 10))
+        self.assertEqual((a.played, a.wins, a.losses), (3, 1, 2))
+        self.assertEqual((a.goals_for, a.goals_against), (1, 11))
 
     def test_withdrawn_team_has_no_rank_and_deductions_apply(self):
         entry = self.entries[0]

@@ -12,6 +12,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
+from .health import healthz
 from .views import HomeLiveView, HomeView
 
 # REST API for external systems. The website itself uses the web routes.
@@ -38,6 +39,7 @@ urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("live-now/", HomeLiveView.as_view(), name="home_live"),
     path("admin/", admin.site.urls),
+    path("healthz/", healthz, name="healthz"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

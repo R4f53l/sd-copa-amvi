@@ -4,6 +4,7 @@ from django.contrib import admin
 
 from .models import Championship, ChampionshipTeam, PlayerRegistration
 
+
 #cria o inline de ChampionshipTeam
 class ChampionshipTeamInline(admin.TabularInline):
     model = ChampionshipTeam
@@ -16,7 +17,10 @@ class ChampionshipAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ('Geral', {
-            'fields': ('name', 'season', 'slug', 'description', 'status', 'start_date', 'end_date')
+            'fields': (
+                'name', 'season', 'slug', 'description', 'status',
+                'start_date', 'end_date',
+            )
         }),
         ('Regulamento', {
             'fields': ('regulation', 'regulation_file')
@@ -38,21 +42,21 @@ class ChampionshipPlayerInline(admin.TabularInline):
     extra = 1
 
 class ChampionshipTeamAdmin(admin.ModelAdmin):
-    list_display = ('id', 'championship', 'team', 'points', 'rank') #caso seja necessario
+    list_display = ('id', 'championship', 'team', 'points', 'rank')
     search_fields = ('championship__name', 'team__name')
-    
+
     inlines = [ChampionshipPlayerInline]
     readonly_fields = (
-        'played',         
-        'wins',            
-        'draws',           
-        'losses',         
-        'goals_for',       
-        'goals_against',   
-        'points',          
-        'yellow_cards',   
-        'red_cards',       
-        'rank',            
+        'played',
+        'wins',
+        'draws',
+        'losses',
+        'goals_for',
+        'goals_against',
+        'points',
+        'yellow_cards',
+        'red_cards',
+        'rank',
     )
 
 

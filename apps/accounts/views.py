@@ -1,5 +1,6 @@
 """Server-rendered account management and table official dashboard."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth import views as auth_views
@@ -72,3 +73,15 @@ class PasswordChangeDoneView(
     """Keep the completion page behind authentication as well."""
 
     template_name = "accounts/password_change_done.html"
+
+
+class PasswordResetDoneView(auth_views.PasswordResetDoneView):
+    template_name = "accounts/password_reset_done.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Development hint, shown only while e-mails go to the terminal.
+        context["email_to_console"] = settings.EMAIL_BACKEND.endswith(
+            "console.EmailBackend"
+        )
+        return context

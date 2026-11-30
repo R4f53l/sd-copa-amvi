@@ -5,7 +5,7 @@ from functools import cached_property
 from django.shortcuts import get_object_or_404
 
 from apps.accounts.decorators import (
-    AdminRequiredMixin,
+    AdminRequiredMixin,  # noqa: F401 (re-exported for the match views)
     MesarioOuAdminRequiredMixin,
     is_mesario_ou_admin,
 )
