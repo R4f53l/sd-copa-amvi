@@ -556,12 +556,16 @@ class MatchEventTests(MatchPagesTestCase):
         services.finish_match(self.match)
         self.match.refresh_from_db()
         self.home.refresh_from_db()
+        self.away.refresh_from_db()
         self.assertEqual(self.match.status, Match.Status.FINISHED)
         self.assertEqual(
             (self.match.home_penalty_score, self.match.away_penalty_score),
             (2, 1),
         )
-        self.assertEqual(self.home.points, 3)
+        self.assertEqual(self.match.winner, self.home)
+        # The regular-time score was 0–0, so this group-stage match earns
+        # one point per team even though penalties decide the match winner.
+        self.assertEqual((self.home.points, self.away.points), (1, 1))
 
     def test_walkover_uses_explicit_score_and_updates_standings(self):
         services.finish_match(
