@@ -3,7 +3,8 @@ from django.urls import reverse
 
 
 class HomePageTests(TestCase):
-    def test_homepage_redirects_to_the_public_matches_page(self):
+    def test_homepage_is_the_public_landing_page(self):
         response = self.client.get(reverse("home"))
 
-        self.assertRedirects(response, reverse("matches:list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "home.html")

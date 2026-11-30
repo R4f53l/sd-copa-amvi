@@ -142,7 +142,7 @@ def recompute_standings(championship):
             for points, tied in by_points.items()
         }
 
-        def compare(left, right):
+        def compare(left, right, mini=mini):
             left_key = (
                 left.wins,
                 mini[left.points].get(left.pk, {}).get("points", 0),

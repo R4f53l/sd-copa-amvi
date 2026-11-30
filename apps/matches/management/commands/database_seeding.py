@@ -230,7 +230,9 @@ class Command(BaseCommand):
 
         for rodada, (mandante, visitante) in enumerate(confrontos, start=1):
             inscricao_mandante, jogadores_mandante = dados_dos_times[mandante]
-            inscricao_visitante, jogadores_visitante = dados_dos_times[visitante]
+            inscricao_visitante, jogadores_visitante = dados_dos_times[
+                visitante
+            ]
 
             horario = timezone.now() + timedelta(days=rodada)
 

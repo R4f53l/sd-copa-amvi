@@ -3,10 +3,10 @@ from django.db import transaction
 from apps.accounts.models import User
 from apps.championships.models import Championship
 from apps.matches.models import EventRole, EventType, Match
-
 from apps.teams.models import City, Player, Stadium, Team
 
-#pra exec: python manage.py shell < apps/matches/management/commands/clear_faker.py
+# pra exec:
+#   python manage.py shell < apps/matches/management/commands/clear_faker.py  # noqa: E501
 
 with transaction.atomic():
     campeonato = Championship.objects.filter(
