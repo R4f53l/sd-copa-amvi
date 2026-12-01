@@ -71,6 +71,8 @@ def broadcast_match_update(match_id):
 
 def _broadcast_on_commit(match_id):
     transaction.on_commit(lambda: broadcast_match_update(match_id))
+
+
 def is_locked(match):
     """Finished or canceled matches have a closed match sheet."""
     return match.status in LOCKED_STATUSES

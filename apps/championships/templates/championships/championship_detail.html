@@ -39,76 +39,85 @@
     <h2 class="h6 fw-bold mb-0">{% translate "Enrolled teams and standings" %}</h2>
     <span class="text-body-secondary small">{{ team_entries|length }} {% translate "teams" %}</span>
   </div>
-  <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead class="table-light small">
-        <tr>
-          <th style="width: 3.5rem">#</th>
-          <th>{% translate "team" as label %}{{ label|capfirst }}</th>
-          <th>{% translate "group" as label %}{{ label|capfirst }}</th>
-          <th class="text-center" title="{% translate 'points' %}">PTS</th>
-          <th class="text-center" title="{% translate 'played' %}">J</th>
-          <th class="text-center" title="{% translate 'wins' %}">V</th>
-          <th class="text-center" title="{% translate 'draws' %}">E</th>
-          <th class="text-center" title="{% translate 'losses' %}">D</th>
-          <th class="text-center" title="{% translate 'goals for' %}">GP</th>
-          <th class="text-center" title="{% translate 'goals against' %}">GC</th>
-          <th class="text-center">SG</th>
-          <th class="text-center">{% translate "Players" %}</th>
-          <th class="text-end"></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for entry in team_entries %}
-          <tr{% if entry.is_withdrawn %} class="opacity-50"{% endif %}{% if entry.is_favorite %} style="background-color: #fff8db"{% endif %}>
-            <td class="fw-bold text-body-secondary">{{ entry.rank|default:forloop.counter }}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                {% team_badge entry.team size="2rem" %}
-                <div>
-                  <a class="fw-semibold text-reset d-block" href="{% url 'teams:team_detail' entry.team.pk %}">{{ entry.team.name }}</a>
-                  <div class="text-body-secondary small">{{ entry.team.city }}</div>
-                </div>
-                {% if entry.is_withdrawn %}
-                  <span class="badge text-bg-warning">{% translate "withdrawn" %}</span>
-                {% endif %}
-              </div>
-            </td>
-            <td>{% if entry.group %}<span class="badge text-bg-light border">{{ entry.group }}</span>{% else %}—{% endif %}</td>
-            <td class="text-center fw-bold">{{ entry.points }}</td>
-            <td class="text-center">{{ entry.played }}</td>
-            <td class="text-center">{{ entry.wins }}</td>
-            <td class="text-center">{{ entry.draws }}</td>
-            <td class="text-center">{{ entry.losses }}</td>
-            <td class="text-center">{{ entry.goals_for }}</td>
-            <td class="text-center">{{ entry.goals_against }}</td>
-            <td class="text-center">{{ entry.goal_difference }}</td>
-            <td class="text-center">
-              <span class="badge rounded-pill text-bg-secondary">{{ entry.active_players }} / {{ championship.max_players_per_team }}</span>
-            </td>
-            <td class="text-end">
-              <div class="d-flex justify-content-end gap-1">
-                <form method="post" action="{% url 'championships:favorite' championship.pk %}">
-                  {% csrf_token %}
-                  {% if entry.is_favorite %}
-                    <button class="btn btn-sm btn-warning" type="submit" name="entry_id" value="">★</button>
-                  {% else %}
-                    <button class="btn btn-sm btn-outline-warning" type="submit" name="entry_id" value="{{ entry.pk }}">☆</button>
-                  {% endif %}
-                </form>
-                <a class="btn btn-sm btn-outline-primary" href="{% url 'championships:roster' championship.pk entry.pk %}">🏃 {% translate "Players" %}</a>
-              </div>
-            </td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="13" class="text-center text-body-secondary py-5">
-              {% translate "No teams enrolled in this championship yet." %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="card-body">
+    {% for group in team_groups %}
+      <section{% if not forloop.first %} class="border-top mt-3 pt-3"{% endif %}>
+        <h3 class="h6 fw-bold mb-2">
+          {% if group.name %}
+            {% blocktranslate with group_name=group.name %}Group {{ group_name }}{% endblocktranslate %}
+          {% else %}
+            {% translate "No group assigned" %}
+          {% endif %}
+        </h3>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th style="width: 3.5rem">#</th>
+                <th>{% translate "team" as label %}{{ label|capfirst }}</th>
+                <th class="text-center" title="{% translate 'points' %}">PTS</th>
+                <th class="text-center" title="{% translate 'played' %}">J</th>
+                <th class="text-center" title="{% translate 'wins' %}">V</th>
+                <th class="text-center" title="{% translate 'draws' %}">E</th>
+                <th class="text-center" title="{% translate 'losses' %}">D</th>
+                <th class="text-center" title="{% translate 'goals for' %}">GP</th>
+                <th class="text-center" title="{% translate 'goals against' %}">GC</th>
+                <th class="text-center">SG</th>
+                <th class="text-center">{% translate "Players" %}</th>
+                <th class="text-end"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in group.entries %}
+                <tr{% if entry.is_withdrawn %} class="opacity-50"{% endif %}{% if entry.is_favorite %} style="background-color: #fff8db"{% endif %}>
+                  <td class="fw-bold text-body-secondary">{{ entry.rank|default:forloop.counter }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      {% team_badge entry.team size="2rem" %}
+                      <div>
+                        <a class="fw-semibold text-reset d-block" href="{% url 'teams:team_detail' entry.team.pk %}">{{ entry.team.name }}</a>
+                        <div class="text-body-secondary small">{{ entry.team.city }}</div>
+                      </div>
+                      {% if entry.is_withdrawn %}
+                        <span class="badge text-bg-warning">{% translate "withdrawn" %}</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="text-center fw-bold">{{ entry.points }}</td>
+                  <td class="text-center">{{ entry.played }}</td>
+                  <td class="text-center">{{ entry.wins }}</td>
+                  <td class="text-center">{{ entry.draws }}</td>
+                  <td class="text-center">{{ entry.losses }}</td>
+                  <td class="text-center">{{ entry.goals_for }}</td>
+                  <td class="text-center">{{ entry.goals_against }}</td>
+                  <td class="text-center">{{ entry.goal_difference }}</td>
+                  <td class="text-center">
+                    <span class="badge rounded-pill text-bg-secondary">{{ entry.active_players }} / {{ championship.max_players_per_team }}</span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-flex justify-content-end gap-1">
+                      <form method="post" action="{% url 'championships:favorite' championship.pk %}">
+                        {% csrf_token %}
+                        {% if entry.is_favorite %}
+                          <button class="btn btn-sm btn-warning" type="submit" name="entry_id" value="">★</button>
+                        {% else %}
+                          <button class="btn btn-sm btn-outline-warning" type="submit" name="entry_id" value="{{ entry.pk }}">☆</button>
+                        {% endif %}
+                      </form>
+                      <a class="btn btn-sm btn-outline-primary" href="{% url 'championships:roster' championship.pk entry.pk %}">🏃 {% translate "Players" %}</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% empty %}
+      <p class="text-center text-body-secondary py-4 mb-0">
+        {% translate "No teams enrolled in this championship yet." %}
+      </p>
+    {% endfor %}
   </div>
 </div>
 

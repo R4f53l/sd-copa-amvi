@@ -1,4 +1,5 @@
 from functools import cached_property
+from itertools import groupby
 
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
@@ -80,7 +81,7 @@ class ChampionshipDetailView(DetailView):
         favorite_team_id = str(
             self.request.session.get(f"favorite_team_{self.object.pk}", "")
         )
-        team_entries = (
+        team_entries = list(
             self.object.team_entries.select_related("team__city")
             .annotate(
                 active_players=Count(
@@ -92,8 +93,15 @@ class ChampionshipDetailView(DetailView):
         )
         for entry in team_entries:
             entry.is_favorite = str(entry.pk) == favorite_team_id
+        team_groups = [
+            {"name": group_name, "entries": list(entries)}
+            for group_name, entries in groupby(
+                team_entries, key=lambda entry: entry.group
+            )
+        ]
         context.update(
             team_entries=team_entries,
+            team_groups=team_groups,
             can_manage=can_manage_championships(self.request.user),
             knockout_matches=(
                 self.object.matches.filter(
