@@ -32,13 +32,23 @@ python manage.py createsuperuser
 
 O `seed_demo` já deixa a Copa AMVI 2026 **em andamento** e o usuário `mesario` designado para os jogos.
 
-### Ajustes no admin (`/admin/`)
+**As datas são relativas ao dia em que o seed roda**, então não é preciso ajustar nada à mão:
 
-No **jogo agendado** (rodada 2):
+- os 2 jogos encerrados ficam nos dias anteriores;
+- o **jogo da demonstração** (Oeiras × Picos, rodada 2) fica para **hoje, na próxima hora cheia**;
+- os demais jogos agendados ficam nos próximos dias;
+- o período do campeonato cobre de ~90 dias atrás até ~60 dias à frente.
 
-1. Mude a data para **hoje**, num horário próximo (a previsão do tempo aparece para jogos em até 16 dias).
-2. Preencha o **link da transmissão** com um vídeo do YouTube que permita incorporação.
-3. Confira que o estádio tem **latitude e longitude** (os do `seed_demo` já têm).
+**Rode o `seed_demo` no dia da apresentação** (de manhã, por exemplo). Se o servidor já tiver sido preparado antes, **rodar de novo é seguro**: nada é duplicado, os jogos ainda não disputados voltam a ficar a partir de hoje e os jogos já encerrados não mudam.
+
+### Link da transmissão
+
+No jogo da demonstração, preencha o **link da transmissão** com um vídeo do YouTube que permita incorporação. Abra o jogo para edição de um destes jeitos:
+
+- **Pelo site:** súmula do jogo → botão **Editar jogo**; ou
+- **Pelo admin:** `/admin/matches/match/` → **clique no nome do jogo** na primeira coluna. O menu "Ação" da lista só tem ações em lote (como remover); a edição é pelo link do nome.
+
+Os estádios do `seed_demo` já têm **latitude e longitude**, necessárias para a previsão do tempo (conferir em `/admin/teams/stadium/`, se quiser).
 
 A **situação do jogo não é editada no admin**: ela muda pelos botões de **Controle da partida** na súmula (passos 7 e 10).
 
@@ -82,7 +92,7 @@ Ao longo do roteiro, aponte o **humanize** ("hoje", "há 2 minutos", "4.000 luga
 | Internet lenta ou fora do ar | A previsão do tempo some sozinha (a página não quebra). Use capturas de tela nos slides para o clima e o player |
 | O vídeo não carrega | Use um link de outra plataforma (vira o botão "Assistir à transmissão") ou mostre capturas de tela |
 | A atualização na hora não acontece | Se o WebSocket cair (ex.: Redis fora do ar), a página volta sozinha a consultar o servidor a cada 10 s. Em último caso, recarregue a janela A |
-| O jogo já foi encerrado num ensaio | Rode `seed_demo` de novo num banco limpo, ou crie outro jogo pelo painel (**Novo jogo**) e escale os times |
+| O jogo já foi encerrado num ensaio | Um jogo encerrado não volta a ser agendado. Recrie o banco e rode o `seed_demo` (ver abaixo), ou crie outro jogo pelo painel (**Novo jogo**) e escale os times |
 | Erro inesperado no servidor | Tenha a demonstração gravada em vídeo como reserva |
 
 ---
@@ -92,8 +102,23 @@ Ao longo do roteiro, aponte o **humanize** ("hoje", "há 2 minutos", "4.000 luga
 - [ ] Servidor no ar, com HTTPS e domínio
 - [ ] **Redis** rodando no servidor e WebSocket testado pelo domínio (`wss://`): passo 7 com duas janelas
 - [ ] `/healthz/` respondendo
-- [ ] Dados preparados (seção "Preparação"), com o jogo do roteiro **agendado** e a data de hoje
+- [ ] `seed_demo` rodado **no dia**: o jogo da demonstração aparece como **Hoje** e **Agendado** na página inicial
 - [ ] Usuários `admin` e `mesario` com senhas conhecidas pelo apresentador
 - [ ] E-mail de recuperação de senha testado no servidor
 - [ ] Janelas A, B e C abertas
 - [ ] Vídeo de reserva da demonstração
+
+---
+
+## Recriar os dados do zero (se um ensaio encerrar o jogo da demonstração)
+
+Localmente:
+
+```bash
+docker compose down -v && docker compose up -d
+python manage.py migrate
+python manage.py seed_demo
+python manage.py createsuperuser
+```
+
+No servidor, peça ao responsável pelo deploy (Dev 1): apagar o volume do banco apaga **todos** os dados de produção.

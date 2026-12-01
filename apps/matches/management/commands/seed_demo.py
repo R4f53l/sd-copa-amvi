@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -231,6 +231,33 @@ class Command(BaseCommand):
             official.set_password("mesario123")
             official.save()
 
+        # Datas relativas ao dia em que o seed roda, para a demonstracao
+        # funcionar em qualquer dia: jogos encerrados ficam no passado, o
+        # jogo da demonstracao fica para hoje (proxima hora cheia) e os
+        # demais agendados ficam nos proximos dias.
+        tz = timezone.get_current_timezone()
+        today = timezone.localdate()
+
+        def at(days, hour=16, minute=0):
+            moment = datetime.combine(
+                today + timedelta(days=days), time(hour, minute)
+            )
+            return timezone.make_aware(moment, tz)
+
+        demo_kickoff = (timezone.localtime() + timedelta(hours=1)).replace(
+            minute=0, second=0, microsecond=0
+        )
+        season_start = today - timedelta(days=90)
+        season_end = today + timedelta(days=60)
+
+        def keep_upcoming(match, when):
+            # Rodar o seed de novo reposiciona so jogos ainda nao disputados.
+            if (
+                match.status == Match.Status.SCHEDULED
+                and match.scheduled_at != when
+            ):
+                Match.objects.filter(pk=match.pk).update(scheduled_at=when)
+
         # campeonato
         champ, _ = Championship.objects.get_or_create(
             season=2026,
@@ -239,14 +266,24 @@ class Command(BaseCommand):
                 "slug": "copa-amvi-2026",
                 "description": "Edicao 2026 da Copa AMVI de Futebol Amador",
                 "status": Championship.Status.ONGOING,
-                "start_date": date(2026, 9, 1),
-                "end_date": date(2026, 11, 30),
+                "start_date": season_start,
+                "end_date": season_end,
                 "points_per_win": 3,
                 "points_per_draw": 1,
                 "points_per_loss": 0,
                 "yellow_cards_for_suspension": 3,
             },
         )
+
+        # Amplia o periodo se o seed rodar de novo em outra data, para os
+        # jogos reposicionados continuarem dentro do campeonato.
+        new_start = min(champ.start_date or season_start, season_start)
+        new_end = max(champ.end_date or season_end, season_end)
+        if (champ.start_date, champ.end_date) != (new_start, new_end):
+            Championship.objects.filter(pk=champ.pk).update(
+                start_date=new_start, end_date=new_end
+            )
+            champ.refresh_from_db()
 
         # inscricoes de times
         champ_teams_raw = [
@@ -313,20 +350,20 @@ class Command(BaseCommand):
                     defaults={
                         "shirt_number": num,
                         "status": PlayerRegistration.Status.ACTIVE,
-                        "registered_on": date(2026, 8, 15),
+                        "registered_on": season_start - timedelta(days=15),
                     },
                 )
                 player_regs[t_slug].append(reg)
                 p_counter += 1
 
-        # partida sep x oeiras
-        tz = timezone.get_current_timezone()
+        # partida sep x oeiras (encerrada)
         match1, _ = Match.objects.get_or_create(
             championship=champ,
             home_team=champ_teams["sep"],
             away_team=champ_teams["oeiras"],
-            scheduled_at=timezone.make_aware(datetime(2026, 9, 20, 16, 0), tz),
+            round_number=1,
             defaults={
+                "scheduled_at": at(-10),
                 "stadium": stadiums["picos"],
                 "stage": Match.Stage.GROUP,
                 "round_number": 1,
@@ -334,12 +371,8 @@ class Command(BaseCommand):
                 "referee_name": "Raimundo Nonato Silva",
                 "home_score": 2,
                 "away_score": 1,
-                "started_at": timezone.make_aware(
-                    datetime(2026, 9, 20, 16, 2), tz
-                ),
-                "finished_at": timezone.make_aware(
-                    datetime(2026, 9, 20, 17, 55), tz
-                ),
+                "started_at": at(-10, 16, 2),
+                "finished_at": at(-10, 17, 55),
             },
         )
         match1.table_officials.add(official)
@@ -493,8 +526,9 @@ class Command(BaseCommand):
             championship=champ,
             home_team=champ_teams["paulistana"],
             away_team=champ_teams["jaicos"],
-            scheduled_at=timezone.make_aware(datetime(2026, 9, 21, 16, 0), tz),
+            round_number=1,
             defaults={
+                "scheduled_at": at(-9),
                 "stadium": stadiums["paulistana"],
                 "stage": Match.Stage.GROUP,
                 "round_number": 1,
@@ -538,13 +572,14 @@ class Command(BaseCommand):
                 },
             )
 
-        # partida agendada rodada 2
+        # partida agendada rodada 2: o jogo da demonstracao, hoje
         match3, _ = Match.objects.get_or_create(
             championship=champ,
             home_team=champ_teams["oeiras"],
             away_team=champ_teams["sep"],
-            scheduled_at=timezone.make_aware(datetime(2026, 10, 5, 16, 0), tz),
+            round_number=2,
             defaults={
+                "scheduled_at": demo_kickoff,
                 "stadium": stadiums["oeiras"],
                 "stage": Match.Stage.GROUP,
                 "round_number": 2,
@@ -553,28 +588,31 @@ class Command(BaseCommand):
             },
         )
         match3.table_officials.add(official)
+        keep_upcoming(match3, demo_kickoff)
 
         # Confrontos demonstrativos adicionais, todos intragrupo.
+        # (mandante, visitante, rodada, dias a partir de hoje, hora)
         group_fixtures = [
-            ("sep", "fronteiras-fc", 1, (2026, 9, 22, 16, 0)),
-            ("oeiras", "simplicio-mendes-ec", 1, (2026, 9, 23, 16, 0)),
-            ("fronteiras-fc", "simplicio-mendes-ec", 1, (2026, 9, 24, 16, 0)),
-            ("sep", "simplicio-mendes-ec", 2, (2026, 9, 27, 16, 0)),
-            ("oeiras", "fronteiras-fc", 2, (2026, 9, 28, 16, 0)),
-            ("paulistana", "geminiano-fc", 1, (2026, 9, 25, 16, 0)),
-            ("jaicos", "santo-antonio-fc", 1, (2026, 9, 26, 16, 0)),
-            ("geminiano-fc", "santo-antonio-fc", 1, (2026, 9, 27, 18, 0)),
-            ("paulistana", "santo-antonio-fc", 2, (2026, 9, 30, 16, 0)),
-            ("jaicos", "geminiano-fc", 2, (2026, 10, 1, 16, 0)),
+            ("sep", "fronteiras-fc", 1, 1, 16),
+            ("oeiras", "simplicio-mendes-ec", 1, 2, 16),
+            ("fronteiras-fc", "simplicio-mendes-ec", 1, 3, 16),
+            ("sep", "simplicio-mendes-ec", 2, 6, 16),
+            ("oeiras", "fronteiras-fc", 2, 7, 16),
+            ("paulistana", "geminiano-fc", 1, 4, 16),
+            ("jaicos", "santo-antonio-fc", 1, 5, 16),
+            ("geminiano-fc", "santo-antonio-fc", 1, 6, 18),
+            ("paulistana", "santo-antonio-fc", 2, 9, 16),
+            ("jaicos", "geminiano-fc", 2, 10, 16),
         ]
-        for home_slug, away_slug, round_number, kickoff in group_fixtures:
-            scheduled_at = timezone.make_aware(datetime(*kickoff), tz)
+        for home_slug, away_slug, round_number, days, hour in group_fixtures:
+            scheduled_at = at(days, hour)
             fixture, _ = Match.objects.get_or_create(
                 championship=champ,
                 home_team=champ_teams[home_slug],
                 away_team=champ_teams[away_slug],
-                scheduled_at=scheduled_at,
+                round_number=round_number,
                 defaults={
+                    "scheduled_at": scheduled_at,
                     "stadium": stadiums[teams[home_slug].city.slug],
                     "stage": Match.Stage.GROUP,
                     "round_number": round_number,
@@ -583,6 +621,7 @@ class Command(BaseCommand):
                 },
             )
             fixture.table_officials.add(official)
+            keep_upcoming(fixture, scheduled_at)
 
         recompute_standings(champ)
 
