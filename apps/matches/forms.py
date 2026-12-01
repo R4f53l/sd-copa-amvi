@@ -305,7 +305,8 @@ class BaseLineupFormSet(forms.BaseFormSet):
         ]
 
     def rows(self):
-        # Combina cada formulário com a inscrição correspondente para o template.
+        # Combina cada formulário com a inscrição correspondente
+        # para uso no template.
         return zip(self.forms, self.registrations, strict=True)
 
 
@@ -359,7 +360,8 @@ class MatchEventForm(BootstrapFormMixin, forms.Form):
         lineups = match.lineups.select_related(
             "player_registration__player", "team__team"
         ).order_by("team", "role", "shirt_number")
-        # mostra primeiro as funções obrigatórias (por exemplo, autor do gol antes da assistência).
+        # Mostra primeiro as funções obrigatórias, como autor do gol
+        # antes da assistência.
         self.roles = sorted(
             event_type.allowed_roles.all(),
             key=lambda r: (r.code in services.OPTIONAL_ROLES, r.name),

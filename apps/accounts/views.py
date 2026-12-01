@@ -80,7 +80,7 @@ class PasswordResetDoneView(auth_views.PasswordResetDoneView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # aviso de desenvolvimento, exibido enquanto os e-mails vão para o terminal.
+        # Aviso de desenvolvimento; os e-mails são exibidos no terminal.
         context["email_to_console"] = settings.EMAIL_BACKEND.endswith(
             "console.EmailBackend"
         )

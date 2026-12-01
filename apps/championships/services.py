@@ -42,7 +42,7 @@ def _head_to_head_stats(entries):
 
 
 @transaction.atomic
-def recompute_standings(championship):    
+def recompute_standings(championship):
     if not isinstance(championship, Championship):
         championship = Championship.objects.get(pk=championship)
     entries = list(

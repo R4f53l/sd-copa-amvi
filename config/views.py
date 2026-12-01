@@ -39,7 +39,7 @@ def live_matches(championship):
 
 
 class HomeView(TemplateView):
-    """Página pública inicial: jogos ao vivo, próximos confrontos e resultados recentes."""
+    """Página inicial com jogos ao vivo, próximos confrontos e resultados."""
 
     template_name = "home.html"
 

@@ -84,7 +84,7 @@ class CityFilterTests(MatchPagesTestCase):
         )
         url = reverse("matches:list")
 
-        
+
         response = self.client.get(url, {"city": picos.pk})
         self.assertEqual(list(response.context["matches"]), [self.match])
 

@@ -64,7 +64,7 @@ class MatchEventListViewSet(generics.ListAPIView):
 
 
 class PlayerStatisticsView(APIView):
-    # reúne os rankings de gols, assistências e cartões de uma edição.X 
+    # reúne os rankings de gols, assistências e cartões de uma edição.X
 
     @extend_schema(
         parameters=[

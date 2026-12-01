@@ -1,4 +1,4 @@
-"""Views do app de partidas, renderizadas pelo servidor com templates Django."""
+"""Views do app de partidas, renderizadas com templates Django."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -45,7 +45,8 @@ from .routing import websocket_urlpatterns
 class MatchListView(ListView):
     """
     Calendário público de partidas e resultados. A versão do painel limita
-    a página às partidas do mesário autenticado e mostra ações de gerenciamento.
+    a página às partidas do mesário autenticado e mostra ações de
+    gerenciamento.
     """
 
     template_name = "matches/match_list.html"
@@ -82,7 +83,7 @@ class MatchListView(ListView):
             if championship := form.cleaned_data["championship"]:
                 queryset = queryset.filter(championship=championship)
             if city := form.cleaned_data["city"]:
-                # Local da partida: cidade do estádio ou, se não houver estádio,
+                # Local da partida: cidade do estádio ou, se não houver,
                 # cidade do time mandante.
                 queryset = queryset.filter(
                     Q(stadium__city=city)
@@ -253,12 +254,15 @@ def live_context(request, match):
 
 
 def websocket_enabled():
-    """Retorna verdadeiro quando há um consumer WebSocket configurado em routing.py."""
+    """Informa se há um consumer WebSocket configurado em routing.py."""
     return bool(websocket_urlpatterns)
 
 
 def live_interval(match):
-    """Define o intervalo de atualização da página; usa 0 quando a súmula é encerrada."""
+    """Define o intervalo de atualização da página.
+
+    Usa 0 quando a súmula é encerrada.
+    """
     if services.is_locked(match):
         return 0
     if match.is_live:
@@ -433,7 +437,7 @@ class EventCancelView(MatchOfficialRequiredMixin, View):
 
 
 class MatchControlView(MatchOfficialRequiredMixin, View):
-    """Trata mudanças de período, encerramento e vitórias administrativas por W.O."""
+    """Trata mudanças de período, encerramento e vitórias por W.O."""
 
     http_method_names = ["post"]
 

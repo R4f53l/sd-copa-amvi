@@ -60,12 +60,12 @@ class RecomputeStandingsTests(TestCase):
             away_score=score[1],
         )
 
-    def test_points_and_head_to_head_set_rank(self):        
-        
+    def test_points_and_head_to_head_set_rank(self):
+
         self.create_finished_match(0, 1, (1, 0))
         self.create_finished_match(0, 2, (0, 10))
         self.create_finished_match(1, 2, (10, 0))
-        
+
         self.create_finished_match(2, 0, (1, 0))
 
         entries = recompute_standings(self.championship)

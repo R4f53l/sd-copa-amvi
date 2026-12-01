@@ -1,8 +1,8 @@
 """
 Organiza os titulares de um time no campo da súmula.
 
-As linhas vão do ataque ao gol (atacantes primeiro), conforme o desenho do campo,
-com o time atacando para cima. Titulares sem posição são colocados no meio-campo
+As linhas vão do ataque ao gol (atacantes primeiro), conforme o desenho
+do campo, com o time atacando para cima. Sem posição, titulares vão para o meio
 para que ninguém desapareça do desenho.
 """
 

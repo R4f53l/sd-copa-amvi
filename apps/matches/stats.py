@@ -1,7 +1,9 @@
 """
-Rankings individuais de um campeonato, calculados a partir das ocorrências das partidas.
+Rankings individuais de um campeonato, calculados a partir das
+ocorrências das partidas.
 
-Cada consulta agrega os dados no banco (uma consulta por ranking) e conta apenas
+Cada consulta agrega os dados no banco (uma consulta por ranking)
+e conta apenas
 ocorrências não canceladas. Gols contra e cobranças da disputa de pênaltis não
 entram na artilharia.
 """
@@ -20,7 +22,7 @@ BOOKED = "booked-player"
 
 
 def _valid(role_code, **event_filters):
-    """Filtra as participações do jogador pelo código de função ``role_code``."""
+    """Filtra as participações do jogador pelo código ``role_code``."""
     conditions = {
         "event_participations__role__code": role_code,
         "event_participations__event__is_canceled": False,
@@ -70,7 +72,7 @@ def top_assists(championship, *, team=None, limit=DEFAULT_LIMIT):
 
 
 def disciplinary_ranking(championship, *, team=None, limit=DEFAULT_LIMIT):
-    """Ordena os jogadores primeiro por cartões vermelhos e depois por amarelos."""
+    """Ordena por cartões vermelhos e depois por cartões amarelos."""
     yellow = Count(
         "event_participations",
         filter=_valid(BOOKED, event_type__counts_as_yellow_card=True),

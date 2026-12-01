@@ -31,12 +31,14 @@ with transaction.atomic():
         Match.objects.filter(championship=campeonato).delete()
         campeonato.delete()
 
-    # Remove os jogadores da carga de demonstração que não tenham outras inscrições.
+    # Remove jogadores da carga de demonstração que não tenham
+    # outras inscrições.
     Player.objects.filter(id__in=ids_jogadores).exclude(
         registrations__isnull=False
     ).delete()
 
-    # Remove os times da carga de demonstração sem participações em outros campeonatos.
+    # Remove times da carga de demonstração sem participação
+    # em outros campeonatos.
     Team.objects.filter(id__in=ids_times).exclude(
         championship_entries__isnull=False
     ).delete()
@@ -49,7 +51,8 @@ with transaction.atomic():
         teams__isnull=False
     ).exclude(stadiums__isnull=False).delete()
 
-    # Remove somente o mesário criado pela carga de demonstração, não o superusuário.
+    # Remove somente o mesário da carga de demonstração,
+    # sem apagar o superusuário.
     User.objects.filter(username="mesario-faker").delete()
 
     # A carga ajusta as relações desses papéis; restaura as relações

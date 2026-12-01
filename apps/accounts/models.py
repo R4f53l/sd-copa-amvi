@@ -41,7 +41,7 @@ class User(AbstractUser):
         return self.role == self.Role.TABLE_OFFICIAL
 
     def save(self, *args, **kwargs):
-        # superusuários (por exemplo, criados com ``createsuperuser``) são admins.
+        # Contas criadas com ``createsuperuser`` também são administradoras.
         if self.is_superuser:
             self.role = self.Role.ADMIN
         # admins também gerenciam o campeonato pelo admin do Django.

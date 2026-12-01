@@ -25,7 +25,7 @@ def aware(*args):
 
 
 class MatchPagesTestCase(TestCase):
-    
+
 
     @classmethod
     def setUpTestData(cls):
@@ -89,7 +89,7 @@ class MatchPagesTestCase(TestCase):
     # funções auxiliares --------------------------------------------------
 
     def lineup_post_data(self, team, starters=11, subs=3, captain=1, **over):
-       
+
         candidates = list(services.lineup_candidates(self.match, team))
         data = {
             "form-TOTAL_FORMS": str(len(candidates)),
@@ -319,7 +319,8 @@ class LineupTests(MatchPagesTestCase):
         PlayerRegistration.objects.filter(pk=listed.pk).update(
             status=PlayerRegistration.Status.SUSPENDED
         )
-        # Continua visível para permitir a remoção, mas não pode permanecer na escalação.
+        # Continua visível para permitir a remoção, mas não pode ficar
+        # na escalação.
         data = self.lineup_post_data(self.home)
         formset = self.errors_for(data)
         self.assertTrue(any("role" in form.errors for form in formset.forms))
@@ -613,7 +614,7 @@ class MatchEventTests(MatchPagesTestCase):
 
 
 class ConcurrentSheetWriteTests(MatchPagesTestCase):
-    
+
 
     def setUp(self):
         self.set_lineups()

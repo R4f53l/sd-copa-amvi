@@ -12,7 +12,7 @@ FALLBACK_BG = "#5b6b63"
 
 
 def _readable_text_on(background):
-    """Escolhe preto ou branco, conforme o que contrasta melhor com ``background``."""
+    """Escolhe preto ou branco, conforme o contraste com ``background``."""
     red, green, blue = (int(background[i : i + 2], 16) for i in (1, 3, 5))
     luminance = 0.299 * red + 0.587 * green + 0.114 * blue
     return "#14231b" if luminance > 160 else "#ffffff"
@@ -59,7 +59,7 @@ def team_badge(team, size="2.25rem"):
 
 @register.filter
 def team_color(team):
-    """Cor principal de um ``Team`` ou ``ChampionshipTeam``, usada nos detalhes."""
+    """Cor principal de um ``Team`` ou ``ChampionshipTeam``."""
     team = getattr(team, "team", team)
     color = getattr(team, "primary_color", "") or ""
     return color if HEX_COLOR.match(color) else ""
@@ -67,6 +67,6 @@ def team_color(team):
 
 @register.filter
 def team_text_color(team):
-    """Cor de texto legível sobre a cor principal do time, como no número da camisa."""
+    """Cor legível sobre a cor principal do time, como no número da camisa."""
     color = team_color(team)
     return _readable_text_on(color) if color else "#14231b"

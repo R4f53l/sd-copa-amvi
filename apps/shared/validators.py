@@ -4,7 +4,7 @@ import uuid
 
 
 def is_uuid(value):
-    """Retorna verdadeiro se ``value`` for um UUID válido, como uma chave primária."""
+    """Retorna verdadeiro se ``value`` for um UUID válido."""
     try:
         uuid.UUID(str(value))
     except ValueError:

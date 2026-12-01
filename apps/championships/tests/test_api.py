@@ -29,8 +29,8 @@ class ReadOnlyDomainApiTests(TestCase):
             rank=1,
         )
 
-    def test_teams_championships_and_standings_are_read_only(self):    
-        
+    def test_teams_championships_and_standings_are_read_only(self):
+
         user = get_user_model().objects.create_user(
             username="api-reader", password="x-unused-123"
         )

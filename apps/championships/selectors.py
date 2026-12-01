@@ -1,18 +1,18 @@
-"""Consultas somente de leitura sobre campeonatos, compartilhadas por páginas."""
+"""Consultas compartilhadas, somente de leitura, sobre os campeonatos."""
 
 from .models import Championship
 
-# Edições em rascunho ainda não foram publicadas; edições canceladas ficam ocultas.
+# Edições em rascunho ainda não foram publicadas; as canceladas ficam ocultas.
 HIDDEN_STATUSES = (Championship.Status.DRAFT, Championship.Status.CANCELED)
 
 
-def public_championships():    
+def public_championships():
     return Championship.objects.exclude(status__in=HIDDEN_STATUSES).order_by(
         "-season", "name"
     )
 
 
-def featured_championship():    
+def featured_championship():
     editions = public_championships()
     return (
         editions.filter(status=Championship.Status.ONGOING).first()

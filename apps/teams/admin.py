@@ -11,7 +11,7 @@ PREVIEW_FORM_SIZE = 120
 
 
 def image_preview(image, size):
-    """Exibe a imagem enviada em miniatura ou um traço quando não houver imagem."""
+    """Exibe a imagem em miniatura ou um traço se ela não existir."""
     if not image:
         return "—"
     return format_html(

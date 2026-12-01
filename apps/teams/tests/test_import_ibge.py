@@ -13,7 +13,8 @@ IBGE = [{"nome": "Picos"}, {"nome": "Jaicós"}, {"nome": "Oeiras"}]
 @mock.patch("apps.teams.management.commands.import_ibge_cities.get_json")
 class ImportIbgeCitiesTests(TestCase):
     def setUp(self):
-        # Como nos dados de demonstração: nome sem acento e mesmo slug usado pelo IBGE.
+        # Como nos dados de demonstração: nome sem acento e o mesmo slug
+        # usado pelo IBGE.
         City.objects.create(name="Jaicos", state="PI", slug="jaicos")
 
     def run_command(self, *args):

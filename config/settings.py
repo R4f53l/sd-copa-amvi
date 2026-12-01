@@ -88,7 +88,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
-            # {% icon %} fica disponível em todos os modelos sem precisar de {% load %}.
+            # {% icon %} fica disponível em todos os templates sem {% load %}.
             "builtins": ["apps.shared.ui"],
         },
     },
@@ -143,11 +143,11 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         # Permite que o JavaScript do próprio site chame a API com a sessão
-        # autenticada; nas operações de escrita, a proteção CSRF continua ativa.
+        # autenticada; a proteção CSRF continua ativa nas operações de escrita.
         "rest_framework.authentication.SessionAuthentication",
     ),
     # Torcedores podem consultar os dados; para escrever, é preciso entrar.
-    # As regras por perfil (admin/mesário) ficam no módulo de permissões de cada app.
+    # As regras por perfil ficam no módulo de permissões de cada app.
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
     ),
@@ -321,7 +321,7 @@ MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
 STATIC_ROOT = env.path("STATIC_ROOT", default=STATIC_ROOT)
 
 if not DEBUG:
-    # Nomes com hash permitem ao Nginx manter arquivos estáticos em cache por mais tempo.
+    # Nomes com hash permitem ao Nginx manter arquivos em cache por mais tempo.
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -341,7 +341,7 @@ if not DEBUG:
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
 
-# Lista opcional de e-mails, separados por vírgula, que recebe alertas de erro 500.
+# Lista opcional de e-mails separados por vírgula para alertas de erro 500.
 ADMINS = env.list("ADMINS", default=[])
 
 LOGGING = {

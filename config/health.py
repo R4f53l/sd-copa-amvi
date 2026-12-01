@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET
 logger = logging.getLogger(__name__)
 
 
-# Não use ATOMIC_REQUESTS aqui: se o banco cair, a resposta deve ser 503, não 500.
+# Se o banco cair, responda 503 em vez de 500; não use ATOMIC_REQUESTS.
 @transaction.non_atomic_requests
 @never_cache
 @require_GET

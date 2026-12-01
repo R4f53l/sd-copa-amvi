@@ -1,5 +1,6 @@
 """
-Recursos de template compartilhados por todas as páginas (registrados em ``TEMPLATES``).
+Recursos de template compartilhados por todas as páginas,
+registrados em ``TEMPLATES``.
 
 ``{% icon "ball" %}`` desenha um símbolo do sprite em
 ``templates/includes/icons.svg``. Os ícones são decorativos por padrão; informe

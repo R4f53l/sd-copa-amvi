@@ -137,7 +137,8 @@ class Match(TimeStampedModel):
 
     @property
     def winner(self):
-        #Retorna o ChampionshipTeam vencedor, ou ``None`` em empate ou jogo não encerrado.
+        # Retorna o ChampionshipTeam vencedor ou ``None`` se houver empate
+        # ou se a partida ainda não tiver sido encerrada.
         if self.status != self.Status.FINISHED:
             return None
         if self.home_score != self.away_score:
@@ -482,7 +483,8 @@ class MatchEvent(TimeStampedModel):
 
 
 class MatchEventParticipant(models.Model):
-    # Jogador que participou de uma ocorrência e a função que exerceu (EventoParticipante).
+    # Jogador que participou de uma ocorrência e a função que exerceu
+    # (EventoParticipante).
 
     event = models.ForeignKey(
         MatchEvent,
@@ -518,7 +520,8 @@ class MatchEventParticipant(models.Model):
 
     def clean(self):
         # Só executa depois que a ocorrência foi salva. Quando ocorrência e
-        # participantes são criados juntos, o serviço da súmula precisa validar isso.
+        # participantes são criados juntos, o serviço da súmula precisa
+        # validar esses dados.
         if not (self.event_id and self.role_id):
             return
         if not self.role.event_types.filter(

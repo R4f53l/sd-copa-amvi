@@ -2,7 +2,8 @@
 Regras de negócio da súmula: escalações, ocorrências e placar consolidado.
 
 As views (e futuramente a API REST) chamam estas funções em vez de alterar
-os modelos diretamente. Assim, todos os pontos de entrada seguem as mesmas regras.
+os modelos diretamente. Assim, todos os pontos de entrada seguem as
+mesmas regras.
 """
 
 import logging
@@ -58,7 +59,7 @@ async def _send_match_update(match_id):
 
 
 def broadcast_match_update(match_id):
-    # Avisa quem acompanha a partida ao vivo somente após confirmar a transação.
+    # Avisa quem acompanha a partida ao vivo após confirmar a transação.
     if get_channel_layer() is not None:
         try:
             async_to_sync(_send_match_update)(match_id)
@@ -86,7 +87,8 @@ def ensure_editable(match):
 
 def _lock_match(match_id):
     """
-    Busca novamente a partida e mantém um bloqueio na linha até o fim da transação.
+    Busca novamente a partida e mantém um bloqueio na linha até o fim
+    da transação.
 
     Qualquer alteração na súmula (ocorrências, períodos ou encerramento) obtém
     esse bloqueio primeiro. Assim, requisições simultâneas são processadas em
@@ -120,7 +122,7 @@ def lineup_candidates(match, team):
 
 
 def registrations_with_events(match, team):
-    """Jogadores do time que participaram de ocorrências não canceladas da partida."""
+    """Lista jogadores do time em ocorrências não canceladas da partida."""
     return set(
         MatchEventParticipant.objects.filter(
             event__match=match,
@@ -173,7 +175,8 @@ def save_lineup(match, team, entries):
 def validate_participants(match, event_type, team, participants):
     """
     ``participants`` relaciona cada ``EventRole`` a uma escalação ``Lineup``
-    (ou ``None``). Em caso de erro, gera ``ValidationError`` com o código da função.
+    (ou ``None``). Em caso de erro, gera ``ValidationError`` usando o
+    código da função.
     """
     errors = {}
     seen = {}
@@ -230,7 +233,8 @@ def record_event(
     ``recorded_by`` identifica quem fez o registro, mantendo o histórico.
     """
     # Bloqueia a linha da partida para serializar ocorrências registradas ao
-    # mesmo tempo: a segunda transação espera e recalcula o placar após a primeira.
+    # mesmo tempo: a segunda transação espera e recalcula o placar
+    # depois que a primeira termina.
     match = _lock_match(match.pk)
     ensure_editable(match)
     participants = participants or {}
@@ -263,9 +267,13 @@ def record_event(
 
 @transaction.atomic
 def cancel_event(event, *, reason, canceled_by=None):
-    """Cancela a ocorrência sem apagá-la, preserva o histórico e atualiza o placar."""
+    """Cancela a ocorrência sem apagá-la e atualiza o placar.
+
+    O histórico da ocorrência é preservado.
+    """
     # Mantém a mesma ordem de bloqueio de record_event (primeiro a partida)
-    # para evitar deadlocks e busca a ocorrência de novo para detectar duplicidade.
+    # para evitar deadlocks. Depois, busca a ocorrência novamente para
+    # detectar uma segunda tentativa de cancelamento.
     match = _lock_match(event.match_id)
     ensure_editable(match)
     event = MatchEvent.objects.select_for_update().get(pk=event.pk)
@@ -291,7 +299,8 @@ def cancel_event(event, *, reason, canceled_by=None):
 
 @transaction.atomic
 def advance_period(match, target_status):
-    """Avança a partida pelos períodos permitidos e rejeita mudanças inválidas."""
+    """Avança a partida pelos períodos permitidos e rejeita mudanças inválidas.
+    """
     match = _lock_match(match.pk)
     allowed = NEXT_PERIODS.get(match.status, ())
     if target_status not in allowed or target_status == Match.Status.FINISHED:
@@ -310,7 +319,7 @@ def advance_period(match, target_status):
 def finish_match(
     match, *, walkover=False, home_score=None, away_score=None
 ):
-    """Encerra a partida e atualiza a classificação e as suspensões em conjunto.
+    """Encerra a partida e atualiza classificação e suspensões em conjunto.
 
     O placar do W.O. é informado explicitamente porque o regulamento define
     esse resultado administrativo.
@@ -392,8 +401,9 @@ def recompute_score(match, *, notify=True):
     """
     Recalcula o placar consolidado a partir das ocorrências não canceladas.
 
-    Recalcular, em vez de incrementar, mantém o placar correto após cancelamentos.
-    O custo é baixo, pois uma partida tem poucas dezenas de ocorrências no máximo.
+    Recalcular, em vez de incrementar, mantém o placar correto após
+    cancelamentos. O custo é baixo, pois uma partida tem poucas dezenas
+    de ocorrências no máximo.
     """
     home = away = 0
     home_shootout = away_shootout = 0

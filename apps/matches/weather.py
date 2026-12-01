@@ -64,7 +64,7 @@ class Forecast:
 
 
 def match_forecast(match):
-    """Retorna a previsão para o horário da partida, ou ``None`` se indisponível."""
+    """Retorna a previsão no horário da partida ou ``None`` se indisponível."""
     stadium = match.stadium
     if (
         stadium is None

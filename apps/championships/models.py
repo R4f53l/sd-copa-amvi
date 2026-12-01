@@ -89,7 +89,7 @@ class Championship(TimeStampedModel):
 
 
 class ChampionshipTeam(TimeStampedModel):
-    
+
 
     championship = models.ForeignKey(
         Championship,
@@ -128,7 +128,7 @@ class ChampionshipTeam(TimeStampedModel):
     points_deducted = models.PositiveSmallIntegerField(
         _("points deducted"), default=0
     )
-    
+
     yellow_cards = models.PositiveSmallIntegerField(
         _("yellow cards"), default=0
     )
@@ -163,8 +163,8 @@ class PlayerRegistration(TimeStampedModel):
     """
     Linka um jogador a um campenato.
 
-    As linhas não são deletadas na saida de um jogador: ``released_on`` é setado
-    no banco, preservando o histórico.
+    As linhas não são excluídas quando o jogador sai: ``released_on`` é
+    preenchido no banco para preservar o histórico.
     """
 
     class Status(models.TextChoices):
@@ -224,7 +224,8 @@ class PlayerRegistration(TimeStampedModel):
 
     def clean(self):
         # O jogador só pode estar ativo em um time por campeonato.
-        # Como a regra atravessa uma relação, não pode ser uma restrição do banco.
+        # Como a regra atravessa uma relação, não pode ser uma restrição
+        # aplicada diretamente pelo banco.
         if (
             self.status == self.Status.RELEASED
             or not self.championship_team_id

@@ -16,7 +16,7 @@ USER_AGENT = "copa-amvi/1.0 (+https://github.com/R4f53l/sd-copa-amvi)"
 
 
 class ExternalServiceError(Exception):
-    """A API de terceiros não pôde ser acessada ou respondeu de forma inválida."""
+    """Indica que a API de terceiros falhou ou respondeu de forma inválida."""
 
 
 def get_json(url, params=None, timeout=DEFAULT_TIMEOUT):

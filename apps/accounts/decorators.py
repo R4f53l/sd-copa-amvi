@@ -60,7 +60,7 @@ class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class MesarioOuAdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Versão para views baseadas em classe de :func:`mesario_ou_admin_required`."""
+    """Aplica a regra de acesso de mesário/admin à view."""
 
     def test_func(self):
         return is_mesario_ou_admin(self.request.user)
