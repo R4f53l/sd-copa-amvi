@@ -85,6 +85,17 @@ def ensure_editable(match):
         )
 
 
+def _lock_match(match_id):
+    """
+    Re-read the match with a row lock held until the transaction ends.
+
+    Every write to a match sheet (events, periods, final whistle) takes this
+    lock first, so concurrent requests are applied one after the other and
+    always see the latest committed state.
+    """
+    return Match.objects.select_for_update().get(pk=match_id)
+
+
 # ---------------------------------------------------------------------------
 # Lineups
 # ---------------------------------------------------------------------------
@@ -219,6 +230,10 @@ def record_event(
 
     ``recorded_by`` is the user responsible for the entry (audit trail).
     """
+    # Lock the match row so two events recorded at the same moment are
+    # serialized: the second transaction waits and recounts the score
+    # with the first event already committed.
+    match = _lock_match(match.pk)
     ensure_editable(match)
     participants = participants or {}
     validate_participants(match, event_type, team, participants)
@@ -251,7 +266,12 @@ def record_event(
 @transaction.atomic
 def cancel_event(event, *, reason, canceled_by=None):
     """Soft-cancel an event (kept for auditing) and refresh the score."""
-    ensure_editable(event.match)
+    # Same lock order as record_event (match first) to avoid deadlocks,
+    # then re-read the event so a double cancellation is detected.
+    match = _lock_match(event.match_id)
+    ensure_editable(match)
+    event = MatchEvent.objects.select_for_update().get(pk=event.pk)
+    event.match = match
     if event.is_canceled:
         raise ValidationError(_("This event has already been canceled."))
     event.is_canceled = True
@@ -274,7 +294,7 @@ def cancel_event(event, *, reason, canceled_by=None):
 @transaction.atomic
 def advance_period(match, target_status):
     """Move a match through its permitted periods, rejecting invalid jumps."""
-    match = Match.objects.select_for_update().get(pk=match.pk)
+    match = _lock_match(match.pk)
     allowed = NEXT_PERIODS.get(match.status, ())
     if target_status not in allowed or target_status == Match.Status.FINISHED:
         raise ValidationError(_("This period transition is not allowed."))
