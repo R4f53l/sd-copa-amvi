@@ -10,6 +10,7 @@ from apps.championships.models import (
     ChampionshipTeam,
     PlayerRegistration,
 )
+from apps.championships.services import recompute_standings
 from apps.matches.models import (
     EventRole,
     EventType,
@@ -34,6 +35,8 @@ class Command(BaseCommand):
             ("Simplicio Mendes", "PI", "simplicio-mendes"),
             ("Jaicos", "PI", "jaicos"),
             ("Fronteiras", "PI", "fronteiras"),
+            ("Geminiano", "PI", "geminiano"),
+            ("Santo Antônio de Lisboa", "PI", "santo-antonio-de-lisboa"),
         ]
         cities = {}
         for name, state, slug in cities_raw:
@@ -75,6 +78,38 @@ class Command(BaseCommand):
                 2500,
                 -7.3592,
                 -41.1378,
+            ),
+            (
+                "Estadio Municipal de Fronteiras",
+                "fronteiras",
+                "Centro",
+                2000,
+                -7.08,
+                -40.62,
+            ),
+            (
+                "Estadio Municipal de Simplicio Mendes",
+                "simplicio-mendes",
+                "Centro",
+                2200,
+                -7.85,
+                -41.91,
+            ),
+            (
+                "Estadio Municipal de Geminiano",
+                "geminiano",
+                "Centro",
+                1800,
+                -7.15,
+                -41.25,
+            ),
+            (
+                "Estadio Municipal de Santo Antonio",
+                "santo-antonio-de-lisboa",
+                "Centro",
+                1600,
+                -6.98,
+                -41.23,
             ),
         ]
         stadiums = {}
@@ -128,6 +163,42 @@ class Command(BaseCommand):
                 "#111111",
                 "#FFFFFF",
                 2012,
+            ),
+            (
+                "Fronteiras Futebol Clube",
+                "FFC",
+                "fronteiras-fc",
+                "fronteiras",
+                "#157347",
+                "#FFFFFF",
+                2014,
+            ),
+            (
+                "Simplicio Mendes Esporte Clube",
+                "SME",
+                "simplicio-mendes-ec",
+                "simplicio-mendes",
+                "#6F42C1",
+                "#FFFFFF",
+                2015,
+            ),
+            (
+                "Geminiano Futebol Clube",
+                "GFC",
+                "geminiano-fc",
+                "geminiano",
+                "#0D6EFD",
+                "#FFFFFF",
+                2016,
+            ),
+            (
+                "Santo Antonio Futebol Clube",
+                "SAF",
+                "santo-antonio-fc",
+                "santo-antonio-de-lisboa",
+                "#DC3545",
+                "#FFFFFF",
+                2017,
             ),
         ]
         teams = {}
@@ -183,6 +254,10 @@ class Command(BaseCommand):
             ("oeiras", "A"),
             ("paulistana", "B"),
             ("jaicos", "B"),
+            ("fronteiras-fc", "A"),
+            ("simplicio-mendes-ec", "A"),
+            ("geminiano-fc", "B"),
+            ("santo-antonio-fc", "B"),
         ]
         champ_teams = {}
         for t_slug, group in champ_teams_raw:
@@ -478,6 +553,38 @@ class Command(BaseCommand):
             },
         )
         match3.table_officials.add(official)
+
+        # Confrontos demonstrativos adicionais, todos intragrupo.
+        group_fixtures = [
+            ("sep", "fronteiras-fc", 1, (2026, 9, 22, 16, 0)),
+            ("oeiras", "simplicio-mendes-ec", 1, (2026, 9, 23, 16, 0)),
+            ("fronteiras-fc", "simplicio-mendes-ec", 1, (2026, 9, 24, 16, 0)),
+            ("sep", "simplicio-mendes-ec", 2, (2026, 9, 27, 16, 0)),
+            ("oeiras", "fronteiras-fc", 2, (2026, 9, 28, 16, 0)),
+            ("paulistana", "geminiano-fc", 1, (2026, 9, 25, 16, 0)),
+            ("jaicos", "santo-antonio-fc", 1, (2026, 9, 26, 16, 0)),
+            ("geminiano-fc", "santo-antonio-fc", 1, (2026, 9, 27, 18, 0)),
+            ("paulistana", "santo-antonio-fc", 2, (2026, 9, 30, 16, 0)),
+            ("jaicos", "geminiano-fc", 2, (2026, 10, 1, 16, 0)),
+        ]
+        for home_slug, away_slug, round_number, kickoff in group_fixtures:
+            scheduled_at = timezone.make_aware(datetime(*kickoff), tz)
+            fixture, _ = Match.objects.get_or_create(
+                championship=champ,
+                home_team=champ_teams[home_slug],
+                away_team=champ_teams[away_slug],
+                scheduled_at=scheduled_at,
+                defaults={
+                    "stadium": stadiums[teams[home_slug].city.slug],
+                    "stage": Match.Stage.GROUP,
+                    "round_number": round_number,
+                    "status": Match.Status.SCHEDULED,
+                    "referee_name": "Mesário da Copa AMVI",
+                },
+            )
+            fixture.table_officials.add(official)
+
+        recompute_standings(champ)
 
         self.stdout.write(
             self.style.SUCCESS("Dados de demonstracao carregados com sucesso!")

@@ -1775,6 +1775,10 @@ msgstr "Se você não solicitou, ignore este e-mail."
 msgid "[Copa AMVI] Password reset"
 msgstr "[Copa AMVI] Redefinição de senha"
 
+#: apps/matches/models.py
+msgid "Group-stage matches must be between teams in the same group."
+msgstr "Na fase de grupos, os times da partida devem ser do mesmo grupo."
+
 #: templates/registration/login.html
 msgid "Forgot your password?"
 msgstr "Esqueceu a senha?"

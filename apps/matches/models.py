@@ -170,6 +170,20 @@ class Match(TimeStampedModel):
                         "championship."
                     )
                 )
+        if (
+            self.stage == self.Stage.GROUP
+            and self.home_team_id
+            and self.away_team_id
+            and self.home_team.group != self.away_team.group
+        ):
+            raise ValidationError(
+                {
+                    "away_team": _(
+                        "Group-stage matches must be between teams in "
+                        "the same group."
+                    )
+                }
+            )
         self._validate_date_within_championship()
 
     def _validate_date_within_championship(self):
