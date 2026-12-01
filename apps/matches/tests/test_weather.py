@@ -56,7 +56,7 @@ class MatchForecastTests(TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first.temperature, 31.4)
         self.assertEqual(first.rain_chance, 20)
-        self.assertEqual(first.icon, "🌤️")
+        self.assertEqual(first.icon, "cloud-sun")
 
     @mock.patch("apps.matches.weather.get_json")
     def test_failures_hide_the_forecast(self, get_json):

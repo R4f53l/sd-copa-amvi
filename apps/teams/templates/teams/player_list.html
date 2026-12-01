@@ -6,13 +6,13 @@
 {% block content %}
 {% include "teams/_subnav.html" %}
 
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-0">{% translate "Players" %}</h1>
+<div class="page-head">
+  <div class="title-block"><span class="icon-tile">{% icon "player" %}</span><div>
+    <h1>{% translate "Players" %}</h1>
     <p class="text-body-secondary mb-0 small">{% translate "Athletes available to be registered in championships." %}</p>
-  </div>
+  </div></div>
   {% if can_manage %}
-    <a class="btn btn-primary" href="{% url 'teams:player_create' %}">+ {% translate "New player" %}</a>
+    <a class="btn btn-primary" href="{% url 'teams:player_create' %}">{% icon "plus" %}{% translate "New player" %}</a>
   {% endif %}
 </div>
 
@@ -34,7 +34,7 @@
     <div class="col-4 col-md-3 d-flex gap-1">
       <button class="btn btn-outline-primary flex-fill" type="submit">{% translate "Filter" %}</button>
       {% if querystring %}
-        <a class="btn btn-link px-2" href="{% url 'teams:player_list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">✕</a>
+        <a class="btn btn-link px-2" href="{% url 'teams:player_list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">{% icon "x" %}</a>
       {% endif %}
     </div>
   </div>
@@ -69,7 +69,7 @@
             </td>
             {% if can_manage %}
               <td class="text-end">
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'teams:player_update' player.pk %}">✏️ {% translate "Edit" %}</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'teams:player_update' player.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
               </td>
             {% endif %}
           </tr>

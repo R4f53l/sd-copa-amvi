@@ -8,27 +8,40 @@ from apps.matches.models import EventType, Match
 
 register = template.Library()
 
-# Used when an EventType has no ``icon`` configured.
+# Sprite symbols (templates/includes/icons.svg) for each event type. An
+# EventType can override it with its ``icon`` field (a symbol name).
 EVENT_ICONS = {
-    "goal": "⚽",
-    "penalty-goal": "⚽",
-    "own-goal": "⚽",
-    "penalty-missed": "✖️",
-    "yellow-card": "🟨",
-    "second-yellow-card": "🟨",
-    "red-card": "🟥",
-    "substitution": "🔄",
-    "shootout-goal": "✅",
-    "shootout-missed": "❌",
-    "period-start": "▶️",
-    "period-end": "⏸️",
+    "goal": "ball",
+    "penalty-goal": "ball",
+    "own-goal": "ball",
+    "penalty-missed": "miss",
+    "yellow-card": "card",
+    "second-yellow-card": "cards",
+    "red-card": "card",
+    "substitution": "swap",
+    "shootout-goal": "goal",
+    "shootout-missed": "miss",
+    "period-start": "kickoff",
+    "period-end": "halftime",
 }
 CATEGORY_ICONS = {
-    EventType.Category.SCORING: "⚽",
-    EventType.Category.DISCIPLINARY: "🟨",
-    EventType.Category.SUBSTITUTION: "🔄",
-    EventType.Category.SHOOTOUT: "🎯",
-    EventType.Category.MATCH_FLOW: "⏱️",
+    EventType.Category.SCORING: "ball",
+    EventType.Category.DISCIPLINARY: "card",
+    EventType.Category.SUBSTITUTION: "swap",
+    EventType.Category.SHOOTOUT: "goal",
+    EventType.Category.MATCH_FLOW: "whistle",
+}
+KNOWN_ICONS = set(EVENT_ICONS.values()) | set(CATEGORY_ICONS.values())
+
+# Colour family of an event (CSS class suffix ``tone-…``).
+EVENT_TONES = {
+    "goal": "goal",
+    "penalty-goal": "goal",
+    "shootout-goal": "goal",
+    "own-goal": "own",
+    "yellow-card": "yellow",
+    "second-yellow-card": "yellow",
+    "red-card": "red",
 }
 
 STATUS_CLASSES = {
@@ -41,11 +54,24 @@ STATUS_CLASSES = {
 
 @register.filter
 def event_icon(event_type):
-    if event_type.icon:
+    if event_type.icon in KNOWN_ICONS:
         return event_type.icon
     return EVENT_ICONS.get(
-        event_type.code, CATEGORY_ICONS.get(event_type.category, "•")
+        event_type.code, CATEGORY_ICONS.get(event_type.category, "whistle")
     )
+
+
+@register.filter
+def event_tone(event_type):
+    if event_type.code in EVENT_TONES:
+        return EVENT_TONES[event_type.code]
+    if event_type.counts_as_red_card:
+        return "red"
+    if event_type.counts_as_yellow_card:
+        return "yellow"
+    if event_type.score_effect == EventType.ScoreEffect.FOR_TEAM:
+        return "goal"
+    return "neutral"
 
 
 @register.filter

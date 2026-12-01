@@ -63,3 +63,10 @@ def team_color(team):
     team = getattr(team, "team", team)
     color = getattr(team, "primary_color", "") or ""
     return color if HEX_COLOR.match(color) else ""
+
+
+@register.filter
+def team_text_color(team):
+    """Readable text colour on the team's primary colour (shirt numbers)."""
+    color = team_color(team)
+    return _readable_text_on(color) if color else "#14231b"

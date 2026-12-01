@@ -29,14 +29,14 @@ _FAILED = "failed"
 
 # WMO weather interpretation codes, grouped.
 WEATHER_CODES = [
-    ((0,), "☀️", _("Clear sky")),
-    ((1, 2), "🌤️", _("Partly cloudy")),
-    ((3,), "☁️", _("Overcast")),
-    ((45, 48), "🌫️", _("Fog")),
-    ((51, 53, 55, 56, 57), "🌦️", _("Drizzle")),
-    ((61, 63, 65, 66, 67, 80, 81, 82), "🌧️", _("Rain")),
-    ((71, 73, 75, 77, 85, 86), "❄️", _("Snow")),
-    ((95, 96, 99), "⛈️", _("Thunderstorm")),
+    ((0,), "sun", _("Clear sky")),
+    ((1, 2), "cloud-sun", _("Partly cloudy")),
+    ((3,), "cloud", _("Overcast")),
+    ((45, 48), "fog", _("Fog")),
+    ((51, 53, 55, 56, 57), "drizzle", _("Drizzle")),
+    ((61, 63, 65, 66, 67, 80, 81, 82), "rain", _("Rain")),
+    ((71, 73, 75, 77, 85, 86), "snow", _("Snow")),
+    ((95, 96, 99), "storm", _("Thunderstorm")),
 ]
 
 FORECAST_STATUSES = (Match.Status.SCHEDULED, *Match.LIVE_STATUSES)
@@ -60,7 +60,7 @@ class Forecast:
         for codes, icon, label in WEATHER_CODES:
             if self.code in codes:
                 return icon, label
-        return "🌡️", ""
+        return "thermometer", ""
 
 
 def match_forecast(match):

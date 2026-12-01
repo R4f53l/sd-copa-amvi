@@ -88,6 +88,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
+            # {% icon %} is available in every template without {% load %}.
+            "builtins": ["apps.shared.ui"],
         },
     },
 ]

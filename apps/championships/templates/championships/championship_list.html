@@ -4,13 +4,13 @@
 {% block title %}{% translate "Championships" %}{% endblock %}
 
 {% block content %}
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-0">{% translate "Championships" %}</h1>
+<div class="page-head">
+  <div class="title-block"><span class="icon-tile">{% icon "trophy" %}</span><div>
+    <h1>{% translate "Championships" %}</h1>
     <p class="text-body-secondary mb-0 small">{% translate "Editions, rules, enrolled teams and player rosters." %}</p>
-  </div>
+  </div></div>
   {% if can_manage %}
-    <a class="btn btn-primary" href="{% url 'championships:create' %}">+ {% translate "New championship" %}</a>
+    <a class="btn btn-primary" href="{% url 'championships:create' %}">{% icon "plus" %}{% translate "New championship" %}</a>
   {% endif %}
 </div>
 
@@ -32,52 +32,44 @@
     <div class="col-4 col-md-3 d-flex gap-1">
       <button class="btn btn-outline-primary flex-fill" type="submit">{% translate "Filter" %}</button>
       {% if querystring %}
-        <a class="btn btn-link px-2" href="{% url 'championships:list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">✕</a>
+        <a class="btn btn-link px-2" href="{% url 'championships:list' %}" title="{% translate 'Clear filters' %}" aria-label="{% translate 'Clear filters' %}">{% icon "x" %}</a>
       {% endif %}
     </div>
   </div>
 </form>
 
-<div class="row g-3 mb-4">
+<div class="row g-4 mb-4">
   {% for championship in championships %}
     <div class="col-md-6">
-      <div class="card h-100">
-        <div class="card-body d-flex flex-column justify-content-between">
-          <div>
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <h2 class="h5 fw-bold mb-0">
-                <a class="text-reset text-decoration-none" href="{% url 'championships:detail' championship.pk %}">🏆 {{ championship.name }}</a>
-              </h2>
-              <span class="status-pill {% if championship.status == 'ONGOING' %}is-live{% elif championship.status == 'FINISHED' %}is-finished{% else %}is-scheduled{% endif %}">
-                {{ championship.get_status_display }}
-              </span>
+      <article class="card champ-card h-100">
+        <div class="card-body p-0 d-flex flex-column">
+          <div class="pitch">
+            {% include "includes/pitch_lines.svg" %}
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <span class="season">{{ championship.season }}</span>
+              <span class="status-pill {% if championship.status == 'ONGOING' %}is-live{% elif championship.status == 'FINISHED' %}is-finished{% else %}is-scheduled{% endif %}">{{ championship.get_status_display }}</span>
             </div>
-            <div class="text-body-secondary small mb-2">
-              {% translate "season"|capfirst %}: <strong>{{ championship.season }}</strong>
-              {% if championship.start_date %} · {{ championship.start_date|date:"d/m/Y" }}{% endif %}
-              {% if championship.end_date %}– {{ championship.end_date|date:"d/m/Y" }}{% endif %}
-            </div>
-            {% if championship.description %}
-              <p class="small text-body-secondary mb-3">{{ championship.description|truncatewords:25 }}</p>
-            {% endif %}
+            <h2><a href="{% url 'championships:detail' championship.pk %}">{{ championship.name }}</a></h2>
           </div>
-          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-            <span class="small fw-semibold">🛡️ {{ championship.team_count }} {% translate "teams" %}</span>
-            <div class="d-flex gap-2">
-              <a class="btn btn-sm btn-primary" href="{% url 'championships:detail' championship.pk %}">{% if can_manage %}{% translate "Manage" %}{% else %}{% translate "View details" %}{% endif %}</a>
+          <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between gap-3">
+            <div class="meta-row text-body-secondary">
+              {% if championship.start_date %}<span>{% icon "calendar" %}{{ championship.start_date|date:"d/m/Y" }}{% if championship.end_date %} – {{ championship.end_date|date:"d/m/Y" }}{% endif %}</span>{% endif %}
+              <span>{% icon "shield" %}{{ championship.team_count }} {% translate "teams" %}</span>
+            </div>
+            {% if championship.description %}<p class="small text-body-secondary mb-0">{{ championship.description|truncatewords:25 }}</p>{% endif %}
+            <div class="card-foot d-flex justify-content-end gap-2">
               {% if can_manage %}
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'championships:update' championship.pk %}">✏️ {% translate "Edit" %}</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'championships:update' championship.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
               {% endif %}
+              <a class="btn btn-sm btn-primary" href="{% url 'championships:detail' championship.pk %}">{% if can_manage %}{% translate "Manage" %}{% else %}{% translate "View details" %}{% endif %}{% icon "arrow-right" %}</a>
             </div>
           </div>
         </div>
-      </div>
+      </article>
     </div>
   {% empty %}
     <div class="col-12">
-      <div class="card card-body text-center py-5 text-body-secondary">
-        {% translate "No championships found." %}
-      </div>
+      <div class="card"><div class="empty-state"><span class="icon-tile">{% icon "trophy" %}</span><p>{% translate "No championships found." %}</p></div></div>
     </div>
   {% endfor %}
 </div>

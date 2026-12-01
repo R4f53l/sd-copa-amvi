@@ -5,25 +5,29 @@ Optional: compact=True hides the action buttons (the whole card stays a link);
 can_manage=True shows the "Edit" button.
 {% endcomment %}
 <div class="card fixture-card">
-  <div class="card-body py-3">
-    <div class="d-flex justify-content-between align-items-center gap-2 small text-body-secondary mb-2">
-      <span>📅 {{ match.scheduled_at|naturalday:"D, d/m"|capfirst }} · {{ match.scheduled_at|time:"H:i" }}{% if match.stadium %} · 📍 {{ match.stadium.name }}{% endif %}</span>
+  <div class="card-body">
+    <div class="fixture-meta">
+      <div class="meta-row">
+        <span>{% icon "clock" %}{{ match.scheduled_at|naturalday:"D, d/m"|capfirst }} · {{ match.scheduled_at|time:"H:i" }}</span>
+        {% if match.stadium %}<span class="d-none d-sm-inline-flex">{% icon "pin" %}{{ match.stadium.name }}</span>{% endif %}
+      </div>
       {% include "matches/_status.html" %}
     </div>
-    <a class="fixture text-reset text-decoration-none" href="{% url 'matches:sheet' match.pk %}">
+    <a class="fixture text-reset text-decoration-none" href="{% url 'matches:sheet' match.pk %}"
+       aria-label="{{ match.home_team.team.name }} × {{ match.away_team.team.name }}">
       <div class="fixture-team is-home"><span class="fixture-name">{{ match.home_team.team.name }}</span>{% team_badge match.home_team %}</div>
       {% if match.status == "SCHEDULED" or match.status == "POSTPONED" %}
-        <div class="fixture-score is-pending">×</div>
+        <div class="fixture-score is-pending">{{ match.scheduled_at|time:"H:i" }}</div>
       {% else %}
-        <div class="fixture-score">{{ match.home_score }}–{{ match.away_score }}</div>
+        <div class="fixture-score{% if match.is_live %} is-live{% endif %}">{{ match.home_score }}–{{ match.away_score }}</div>
       {% endif %}
       <div class="fixture-team">{% team_badge match.away_team %}<span class="fixture-name">{{ match.away_team.team.name }}</span></div>
     </a>
     {% if not compact %}
-      <div class="d-flex justify-content-end gap-2 mt-2">
-        <a class="btn btn-sm btn-primary" href="{% url 'matches:sheet' match.pk %}">📋 {% translate "Match sheet" %}</a>
+      <div class="fixture-actions">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'matches:sheet' match.pk %}">{% icon "clipboard" %}{% translate "Match sheet" %}</a>
         {% if can_manage %}
-          <a class="btn btn-sm btn-outline-secondary" href="{% url 'matches:update' match.pk %}">✏️ {% translate "Edit" %}</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'matches:update' match.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
         {% endif %}
       </div>
     {% endif %}

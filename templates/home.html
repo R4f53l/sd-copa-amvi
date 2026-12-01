@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static teams_tags %}
 
 {% block title %}{% translate "Home" %}{% endblock %}
 
@@ -9,27 +9,33 @@
 
 {% block content %}
 {# --- Featured championship --------------------------------------------- #}
-<section class="card scoreboard mb-4">
-  <div class="card-body p-4 p-lg-5">
+<section class="card pitch mb-5">
+  {% include "includes/pitch_lines.svg" %}
+  <div class="card-body p-4 p-md-5">
     {% if championship %}
-      <div class="meta mb-2">🏆 {{ championship.get_status_display }}{% if championship.start_date and championship.end_date %} · {{ championship.start_date|date:"d/m" }} – {{ championship.end_date|date:"d/m/Y" }}{% endif %}</div>
-      <h1 class="display-6 fw-bold mb-3">{{ championship }}</h1>
-      <p class="lead mb-4 opacity-75">{% translate "Results, fixtures and live matches of the regional championship." %}</p>
+      <div class="meta-row meta mb-3">
+        <span>{% icon "trophy" %}{{ championship.get_status_display }}</span>
+        {% if championship.start_date and championship.end_date %}
+          <span>{% icon "calendar" %}{{ championship.start_date|date:"d/m" }} – {{ championship.end_date|date:"d/m/Y" }}</span>
+        {% endif %}
+      </div>
+      <h1 class="hero-title mb-3">{{ championship }}</h1>
+      <p class="lead mb-4" style="max-width: 34rem">{% translate "Results, fixtures and live matches of the regional championship." %}</p>
       {% if summary %}
-        <div class="d-flex flex-wrap gap-4 mb-4">
-          <div><div class="h2 fw-bold mb-0">{{ summary.teams }}</div><div class="meta">{% translate "teams" %}</div></div>
-          <div><div class="h2 fw-bold mb-0">{{ summary.played }}</div><div class="meta">{% translate "matches played" %}</div></div>
-          <div><div class="h2 fw-bold mb-0">{{ summary.goals }}</div><div class="meta">{% translate "goals" %}</div></div>
+        <div class="hero-stats mb-4 pb-1">
+          <div class="hero-stat"><div class="display-num">{{ summary.teams }}</div><div class="label">{% translate "teams" %}</div></div>
+          <div class="hero-stat"><div class="display-num">{{ summary.played }}</div><div class="label">{% translate "matches played" %}</div></div>
+          <div class="hero-stat"><div class="display-num">{{ summary.goals }}</div><div class="label">{% translate "goals" %}</div></div>
         </div>
       {% endif %}
       <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-light fw-semibold" href="{% url 'matches:list' %}?championship={{ championship.pk }}">📅 {% translate "Fixtures and results" %}</a>
-        <a class="btn btn-outline-light" href="{% url 'championships:detail' championship.pk %}">📊 {% translate "Standings" %}</a>
-        <a class="btn btn-outline-light" href="{% url 'matches:stats' %}?championship={{ championship.pk }}">⚽ {% translate "Statistics" %}</a>
+        <a class="btn btn-light btn-lg" href="{% url 'matches:list' %}?championship={{ championship.pk }}">{% icon "calendar" %}{% translate "Fixtures and results" %}</a>
+        <a class="btn btn-glass btn-lg" href="{% url 'championships:detail' championship.pk %}">{% icon "standings" %}{% translate "Standings" %}</a>
+        <a class="btn btn-glass btn-lg" href="{% url 'matches:stats' %}?championship={{ championship.pk }}">{% icon "stats" %}{% translate "Statistics" %}</a>
       </div>
     {% else %}
-      <h1 class="display-6 fw-bold mb-2">Copa AMVI</h1>
-      <p class="lead mb-0 opacity-75">{% translate "The championship has not been published yet. Come back soon!" %}</p>
+      <h1 class="hero-title mb-2">Copa AMVI</h1>
+      <p class="lead mb-0">{% translate "The championship has not been published yet. Come back soon!" %}</p>
     {% endif %}
   </div>
 </section>
@@ -39,33 +45,77 @@
   <div data-live-region="live-now">{% include "_live_now.html" %}</div>
 </div>
 
-<div class="row g-4">
+
+{% if standings or top_scorers %}
+<div class="row g-4 g-lg-5 mb-5">
+  {% if standings %}
+  <section class="col-lg-7" aria-labelledby="standings-title">
+    <div class="section-head">
+      <h2 id="standings-title">{% translate "Standings" %}</h2>
+      <a href="{% url 'championships:detail' championship.pk %}">{% translate "See all" %}{% icon "arrow-right" %}</a>
+    </div>
+    <div class="card"><div class="card-body pb-2">
+      <table class="mini-table">
+        <thead><tr><th>#</th><th>{% translate "team" as label %}{{ label|capfirst }}</th><th title="{% translate 'played' %}">J</th><th>SG</th><th title="{% translate 'points' %}">PTS</th></tr></thead>
+        {% regroup standings by group as standing_groups %}
+        {% for group in standing_groups %}
+          <tbody>
+            {% if group.grouper and standing_groups|length > 1 %}
+              <tr class="grp-row"><td colspan="5"><span class="group-badge sm">{{ group.grouper }}</span>{% translate "group" as label %}{{ label|capfirst }} {{ group.grouper }}</td></tr>
+            {% endif %}
+            {% for entry in group.list %}
+              <tr{% if forloop.first %} class="is-leader"{% endif %}>
+                <td class="pos">{{ entry.rank|default:forloop.counter }}</td>
+                <td class="team"><a href="{% url 'teams:team_detail' entry.team.pk %}">{% team_badge entry.team size="1.75rem" %}<span>{{ entry.team.name }}</span></a></td>
+                <td>{{ entry.played }}</td>
+                <td>{{ entry.goal_difference }}</td>
+                <td class="pts">{{ entry.points }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
+      </table>
+    </div></div>
+  </section>
+  {% endif %}
+  <section class="col-lg-5" aria-labelledby="scorers-title">
+    <div class="section-head">
+      <h2 id="scorers-title">{% translate "Top scorers" %}</h2>
+      <a href="{% url 'matches:stats' %}?championship={{ championship.pk }}">{% translate "See all" %}{% icon "arrow-right" %}</a>
+    </div>
+    {% translate "Top scorers" as title %}{% translate "goals" as unit %}
+    {% include "matches/_ranking.html" with title=title icon="ball" rows=top_scorers unit=unit empty_message=_("No goals scored yet.") hide_title=True %}
+  </section>
+</div>
+{% endif %}
+
+<div class="row g-4 g-lg-5">
   {# --- Next fixtures ---------------------------------------------------- #}
   <section class="col-lg-6" aria-labelledby="upcoming-title">
-    <div class="d-flex justify-content-between align-items-baseline mb-2">
-      <h2 class="h5 fw-bold mb-0" id="upcoming-title">{% translate "Next matches" %}</h2>
-      <a class="small" href="{% url 'matches:list' %}?status=SCHEDULED">{% translate "See all" %} →</a>
+    <div class="section-head">
+      <h2 id="upcoming-title">{% translate "Next matches" %}</h2>
+      <a href="{% url 'matches:list' %}?status=SCHEDULED">{% translate "See all" %}{% icon "arrow-right" %}</a>
     </div>
     <div class="d-grid gap-2">
       {% for match in upcoming_matches %}
         {% include "matches/_fixture_card.html" with compact=True %}
       {% empty %}
-        <div class="card card-body text-center text-body-secondary py-4">{% translate "No matches scheduled." %}</div>
+        <div class="card"><div class="empty-state"><span class="icon-tile">{% icon "calendar" %}</span><p>{% translate "No matches scheduled." %}</p></div></div>
       {% endfor %}
     </div>
   </section>
 
   {# --- Latest results --------------------------------------------------- #}
   <section class="col-lg-6" aria-labelledby="results-title">
-    <div class="d-flex justify-content-between align-items-baseline mb-2">
-      <h2 class="h5 fw-bold mb-0" id="results-title">{% translate "Latest results" %}</h2>
-      <a class="small" href="{% url 'matches:list' %}?status=FINISHED">{% translate "See all" %} →</a>
+    <div class="section-head">
+      <h2 id="results-title">{% translate "Latest results" %}</h2>
+      <a href="{% url 'matches:list' %}?status=FINISHED">{% translate "See all" %}{% icon "arrow-right" %}</a>
     </div>
     <div class="d-grid gap-2">
       {% for match in recent_results %}
         {% include "matches/_fixture_card.html" with compact=True %}
       {% empty %}
-        <div class="card card-body text-center text-body-secondary py-4">{% translate "No results yet." %}</div>
+        <div class="card"><div class="empty-state"><span class="icon-tile">{% icon "whistle" %}</span><p>{% translate "No results yet." %}</p></div></div>
       {% endfor %}
     </div>
   </section>

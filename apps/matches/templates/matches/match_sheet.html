@@ -12,36 +12,38 @@
 </nav>
 
 {# --- Scoreboard ---------------------------------------------------------- #}
-<div class="card scoreboard mb-4"
+<div class="card pitch scoreboard mb-4"
      {% if live_interval %}data-live-url="{% url 'matches:live' match.pk %}" data-live-interval="{{ live_interval }}"{% if live_websocket %} data-live-ws="/ws/matches/{{ match.pk }}/"{% endif %}{% endif %}>
-  <div class="card-body p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 meta mb-3">
-      <span>
-        🏆 {{ match.championship }}{% if match.round_number %} · {% blocktranslate with number=match.round_number %}Round {{ number }}{% endblocktranslate %}{% endif %}
-      </span>
-      <span>📅 {{ match.scheduled_at|naturalday:"D, d/m"|capfirst }} · {{ match.scheduled_at|time:"H:i" }}{% if match.stadium %} · 📍 {{ match.stadium }}{% endif %}</span>
-    </div>
-    {% if forecast %}
-      <div class="meta text-center mb-3" title="{% translate 'Forecast for kick-off (Open-Meteo)' %}">
-        {{ forecast.icon }} {{ forecast.description }} · {{ forecast.temperature|floatformat:0 }}°C{% if forecast.rain_chance is not None %} · 💧 {% blocktranslate with chance=forecast.rain_chance %}{{ chance }}% chance of rain{% endblocktranslate %}{% endif %}
+  {% include "includes/pitch_lines.svg" %}
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 meta meta-row mb-4">
+      <span>{% icon "trophy" %}{{ match.championship }}{% if match.round_number %} · {% blocktranslate with number=match.round_number %}Round {{ number }}{% endblocktranslate %}{% endif %}</span>
+      <div class="meta-row">
+        <span>{% icon "calendar" %}{{ match.scheduled_at|naturalday:"D, d/m"|capfirst }} · {{ match.scheduled_at|time:"H:i" }}</span>
+        {% if match.stadium %}<span>{% icon "stadium" %}{{ match.stadium }}</span>{% endif %}
       </div>
-    {% endif %}
+    </div>
 
     <div class="row align-items-center g-2">
-      <div class="col-4 scoreboard-team">{% team_badge match.home_team size="4rem" %}<span>{{ match.home_team.team.name }}</span></div>
+      <div class="col-4 scoreboard-team">{% team_badge match.home_team size="4.5rem" %}<span>{{ match.home_team.team.name }}</span></div>
       <div class="col-4 text-center" data-live-region="score" aria-live="polite">
         {% include "matches/_live_score.html" %}
       </div>
-      <div class="col-4 scoreboard-team">{% team_badge match.away_team size="4rem" %}<span>{{ match.away_team.team.name }}</span></div>
+      <div class="col-4 scoreboard-team">{% team_badge match.away_team size="4.5rem" %}<span>{{ match.away_team.team.name }}</span></div>
     </div>
 
-    {% if can_manage or match.streaming_url and not match.streaming_url|youtube_embed_url %}
-      <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+    {% if forecast or can_manage or match.streaming_url and not match.streaming_url|youtube_embed_url %}
+      <div class="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-4">
+        {% if forecast %}
+          <span class="weather-chip" title="{% translate 'Forecast for kick-off (Open-Meteo)' %}">
+            {% icon forecast.icon %}{{ forecast.description }}<span class="sep">·</span>{{ forecast.temperature|floatformat:0 }}°C{% if forecast.rain_chance is not None %}<span class="sep">·</span>{% icon "droplet" %}{% blocktranslate with chance=forecast.rain_chance %}{{ chance }}% chance of rain{% endblocktranslate %}{% endif %}
+          </span>
+        {% endif %}
         {% if match.streaming_url and not match.streaming_url|youtube_embed_url %}
-          <a class="btn btn-sm btn-light" href="{{ match.streaming_url }}" target="_blank" rel="noopener">▶ {% translate "Watch the broadcast" %}</a>
+          <a class="btn btn-sm btn-light" href="{{ match.streaming_url }}" target="_blank" rel="noopener">{% icon "broadcast" %}{% translate "Watch the broadcast" %}</a>
         {% endif %}
         {% if can_manage %}
-          <a class="btn btn-sm btn-outline-light" href="{% url 'matches:update' match.pk %}">✏️ {% translate "Edit match" %}</a>
+          <a class="btn btn-sm btn-glass" href="{% url 'matches:update' match.pk %}">{% icon "pencil" %}{% translate "Edit match" %}</a>
         {% endif %}
       </div>
     {% endif %}
@@ -49,34 +51,47 @@
 </div>
 
 {% if locked %}
-  <div class="alert alert-warning d-flex gap-2 align-items-center">🔒 {% translate "The match sheet is closed for finished or canceled matches." %}</div>
+  <div class="alert alert-warning">{% icon "lock" %}<div>{% translate "The match sheet is closed for finished or canceled matches." %}</div></div>
 {% endif %}
 
 {% if can_officiate and not locked %}
-  <section class="card mb-4">
+  <section class="card match-control mb-4" aria-labelledby="control-title">
     <div class="card-body">
-      <h2 class="h6 fw-bold">{% translate "Match control" %} · {{ match.get_status_display }}</h2>
-      <div class="d-flex flex-wrap gap-2">
-        {% for target, label in period_actions %}
-          <form method="post" action="{% url 'matches:control' match.pk %}">
-            {% csrf_token %}
-            {% if target == "FINISHED" %}
-              <button class="btn btn-success" name="action" value="finish">🏁 {% translate "Finish match" %}</button>
-            {% else %}
-              <input type="hidden" name="action" value="advance">
-              <button class="btn btn-outline-primary" name="target" value="{{ target }}">{{ label }}</button>
-            {% endif %}
-          </form>
-        {% endfor %}
+      <div class="match-control-row">
+        <div class="card-title-row mb-0">
+          <span class="icon-tile">{% icon "whistle" "icon-lg" %}</span>
+          <div>
+            <h2 class="h5" id="control-title">{% translate "Match control" %}</h2>
+            <div class="small text-body-secondary">{% include "matches/_status.html" %}</div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for target, label in period_actions %}
+            <form method="post" action="{% url 'matches:control' match.pk %}">
+              {% csrf_token %}
+              {% if target == "FINISHED" %}
+                <button class="btn btn-primary" name="action" value="finish">{% icon "whistle" %}{% translate "Finish match" %}</button>
+              {% else %}
+                <input type="hidden" name="action" value="advance">
+                <button class="btn btn-outline-primary" name="target" value="{{ target }}">
+                  {% if target == "HALF_TIME" %}{% icon "halftime" %}{% elif target == "PENALTIES" %}{% icon "goal" %}{% else %}{% icon "kickoff" %}{% endif %}{{ label }}
+                </button>
+              {% endif %}
+            </form>
+          {% endfor %}
+        </div>
       </div>
       {% if match.status == "SCHEDULED" %}
-        <form method="post" action="{% url 'matches:control' match.pk %}" class="row g-2 align-items-end mt-2">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="walkover">
-          <div class="col-auto">{% include "includes/field.html" with field=walkover_form.home_score %}</div>
-          <div class="col-auto">{% include "includes/field.html" with field=walkover_form.away_score %}</div>
-          <div class="col-auto"><button class="btn btn-outline-danger">{% translate "Record walkover" %}</button></div>
-        </form>
+        <details class="walkover mt-3">
+          <summary>{% icon "ban" %}{% translate "Record walkover" %}</summary>
+          <form method="post" action="{% url 'matches:control' match.pk %}" class="row g-2 align-items-end mt-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="walkover">
+            <div class="col-6 col-sm-auto">{% include "includes/field.html" with field=walkover_form.home_score %}</div>
+            <div class="col-6 col-sm-auto">{% include "includes/field.html" with field=walkover_form.away_score %}</div>
+            <div class="col-12 col-sm-auto mb-3"><button class="btn btn-danger">{% icon "check" %}{% translate "Record walkover" %}</button></div>
+          </form>
+        </details>
       {% endif %}
     </div>
   </section>
@@ -88,25 +103,23 @@
   <div class="col-lg-5 order-lg-2">
       <div class="card mb-4" id="record">
         <div class="card-body">
-          <h2 class="h5 fw-bold mb-1">{% translate "Record event" %}</h2>
+          <div class="card-title-row"><span class="icon-tile">{% icon "whistle" "icon-lg" %}</span><h2 class="h5">{% translate "Record event" %}</h2></div>
           {% if not home_lineup or not away_lineup %}
-            <div class="alert alert-info small py-2 mt-2 mb-3">
-              {% translate "Define both lineups first: players are chosen from the match sheet." %}
-            </div>
+            <div class="alert alert-info small py-2 mb-3">{% icon "info" %}<div>{% translate "Define both lineups first: players are chosen from the match sheet." %}</div></div>
           {% endif %}
-          <p class="text-body-secondary small">{% translate "1. Choose what happened:" %}</p>
+          <p class="steps"><span class="step-num">1</span>{% translate "Choose what happened" %}</p>
           <div class="event-picker mb-3">
             {% for type in event_types %}
               <a class="btn {% if type == event_type %}btn-primary{% else %}btn-outline-secondary{% endif %}"
                  href="?event_type={{ type.code }}#record"{% if type == event_type %} aria-current="true"{% endif %}>
-                <span class="icon" aria-hidden="true">{{ type|event_icon }}</span>{{ type.name }}
+                <span class="event-glyph tone-{{ type|event_tone }}">{% icon type|event_icon %}</span>{{ type.name }}
               </a>
             {% endfor %}
           </div>
 
           {% if event_form %}
             <hr>
-            <p class="text-body-secondary small">{% blocktranslate with name=event_type.name %}2. Fill in the details of “{{ name }}”:{% endblocktranslate %}</p>
+            <p class="steps"><span class="step-num">2</span>{% blocktranslate with name=event_type.name %}Fill in the details of “{{ name }}”{% endblocktranslate %}</p>
             <form method="post" action="?event_type={{ event_type.code }}#record" id="event-form" novalidate>
               {% csrf_token %}
               <input type="hidden" name="event_type" value="{{ event_type.code }}">
@@ -142,8 +155,8 @@
               {% include "includes/field.html" with field=event_form.description %}
 
               <div class="d-flex gap-2">
-                <button class="btn btn-primary flex-fill" type="submit">✔ {% translate "Record event" %}</button>
-                <a class="btn btn-outline-secondary" href="{% url 'matches:sheet' match.pk %}">{% translate "Cancel" %}</a>
+                <button class="btn btn-primary btn-lg flex-fill" type="submit">{% icon "check" %}{% translate "Record event" %}</button>
+                <a class="btn btn-outline-secondary btn-lg" href="{% url 'matches:sheet' match.pk %}">{% translate "Cancel" %}</a>
               </div>
             </form>
           {% endif %}
@@ -165,8 +178,8 @@
         </section>
       {% endif %}
     {% endwith %}
-    <div class="d-flex justify-content-between align-items-baseline mb-2">
-      <h2 class="h5 fw-bold mb-0">{% translate "Timeline" %}</h2>
+    <div class="section-head">
+      <h2>{% translate "Timeline" %}</h2>
       <span class="small text-body-secondary">{% translate "Most recent first" %}</span>
     </div>
     <div class="card" data-live-region="timeline">
@@ -176,10 +189,10 @@
 </div>
 
 {# --- Lineups (full width, after the timeline on every screen) ----------- #}
-<h2 class="h5 fw-bold mt-5 mb-2">{% translate "Lineups" %}</h2>
+<div class="section-head mt-5"><h2>{% translate "Lineups" %}</h2></div>
 <div class="row g-3">
-  {% with side="home" team=match.home_team lineup=home_lineup %}{% include "matches/_lineup_card.html" %}{% endwith %}
-  {% with side="away" team=match.away_team lineup=away_lineup %}{% include "matches/_lineup_card.html" %}{% endwith %}
+  {% with side="home" team=match.home_team lineup=home_lineup shape=home_formation %}{% include "matches/_lineup_card.html" %}{% endwith %}
+  {% with side="away" team=match.away_team lineup=away_lineup shape=away_formation %}{% include "matches/_lineup_card.html" %}{% endwith %}
 </div>
 {% endblock %}
 

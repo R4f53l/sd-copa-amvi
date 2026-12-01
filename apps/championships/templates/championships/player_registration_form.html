@@ -37,7 +37,7 @@
     </div>
     <div class="col-lg-4">
       <div class="d-grid gap-2">
-        <button class="btn btn-primary btn-lg" type="submit">✔ {% translate "Save" %}</button>
+        <button class="btn btn-primary btn-lg" type="submit">{% icon "check" %}{% translate "Save" %}</button>
         <a class="btn btn-outline-secondary" href="{% url 'championships:roster' championship.pk entry.pk %}">{% translate "Cancel" %}</a>
       </div>
     </div>

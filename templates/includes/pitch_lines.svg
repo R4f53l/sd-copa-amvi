@@ -1,0 +1,12 @@
+<svg class="pitch-lines" viewBox="0 0 1050 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"
+     fill="none" stroke="currentColor" stroke-width="3">
+  <rect x="40" y="40" width="970" height="600" rx="4"/>
+  <path d="M525 40v600"/>
+  <circle cx="525" cy="340" r="92"/>
+  <circle cx="525" cy="340" r="5" fill="currentColor"/>
+  <path d="M40 178h165v324H40M1010 178H845v324h165"/>
+  <path d="M40 255h55v170H40M1010 255h-55v170h55"/>
+  <path d="M205 270a92 92 0 0 1 0 140M845 270a92 92 0 0 0 0 140"/>
+  <circle cx="150" cy="340" r="4" fill="currentColor"/>
+  <circle cx="900" cy="340" r="4" fill="currentColor"/>
+</svg>

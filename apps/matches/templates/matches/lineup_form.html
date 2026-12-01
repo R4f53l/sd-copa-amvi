@@ -13,7 +13,7 @@
 </nav>
 
 <div class="page-header d-flex align-items-center gap-3 mb-3">
-  {% team_badge team size="3rem" %}
+  {% team_badge team size="3.5rem" %}
   <div>
     <h1 class="h3 mb-0">{% translate "Lineup" %} · {{ team.team.name }}</h1>
     <p class="text-body-secondary small mb-0">
@@ -23,11 +23,11 @@
 </div>
 
 {% if locked %}
-  <div class="alert alert-warning">🔒 {% translate "The match sheet is closed for finished or canceled matches." %}</div>
+  <div class="alert alert-warning">{% icon "lock" %}<div>{% translate "The match sheet is closed for finished or canceled matches." %}</div></div>
 {% endif %}
 
 {% for error in formset.non_form_errors %}
-  <div class="alert alert-danger">{{ error }}</div>
+  <div class="alert alert-danger">{% icon "alert" %}<div>{{ error }}</div></div>
 {% endfor %}
 
 <form method="post" id="lineup-form" data-min="{{ min_starters }}" data-max="{{ max_starters }}">
@@ -41,7 +41,7 @@
       <div><div class="section-title">{% translate "captain" %}</div><span class="fw-semibold" data-captain>—</span></div>
       <div class="ms-auto d-flex gap-2">
         <a class="btn btn-outline-secondary" href="{% url 'matches:sheet' match.pk %}">{% translate "Back" %}</a>
-        <button class="btn btn-primary" type="submit"{% if locked %} disabled{% endif %}>✔ {% translate "Save lineup" %}</button>
+        <button class="btn btn-primary" type="submit"{% if locked %} disabled{% endif %}>{% icon "check" %}{% translate "Save lineup" %}</button>
       </div>
     </div>
   </div>

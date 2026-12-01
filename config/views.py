@@ -7,10 +7,13 @@ from django.views import View
 from django.views.generic import TemplateView
 
 from apps.championships.selectors import featured_championship
+from apps.matches import stats
 from apps.matches.models import Match
 
 UPCOMING_LIMIT = 6
 RESULTS_LIMIT = 6
+STANDINGS_LIMIT = 8
+SCORERS_LIMIT = 5
 # Seconds between refreshes of the "live now" section of the home page.
 HOME_LIVE_REFRESH_SECONDS = 30
 
@@ -57,6 +60,18 @@ class HomeView(TemplateView):
                 )["total"]
                 or 0,
             }
+
+        if championship is not None:
+            context.update(
+                standings=championship.team_entries.filter(is_withdrawn=False)
+                .select_related("team")
+                .order_by("group", "rank", "-points", "team__name")[
+                    :STANDINGS_LIMIT
+                ],
+                top_scorers=stats.top_scorers(
+                    championship, limit=SCORERS_LIMIT
+                ),
+            )
 
         context.update(
             championship=championship,

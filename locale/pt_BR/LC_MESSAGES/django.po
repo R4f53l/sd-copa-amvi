@@ -1092,8 +1092,8 @@ msgstr ""
 "súmula."
 
 #: apps/matches/templates/matches/match_sheet.html
-msgid "1. Choose what happened:"
-msgstr "1. Escolha o que aconteceu:"
+msgid "Choose what happened"
+msgstr "Escolha o que aconteceu"
 
 #: apps/matches/templates/matches/match_sheet.html
 msgid "Most recent first"
@@ -1105,8 +1105,8 @@ msgstr "Por quê? Ex.: impedimento"
 
 #: apps/matches/templates/matches/match_sheet.html
 #, python-format
-msgid "2. Fill in the details of “%(name)s”:"
-msgstr "2. Preencha os detalhes de “%(name)s”:"
+msgid "Fill in the details of “%(name)s”"
+msgstr "Preencha os detalhes de “%(name)s”"
 
 #: templates/base.html
 msgid "Championships"
@@ -1782,3 +1782,117 @@ msgstr "Na fase de grupos, os times da partida devem ser do mesmo grupo."
 #: templates/registration/login.html
 msgid "Forgot your password?"
 msgstr "Esqueceu a senha?"
+
+#: apps/teams/templates/teams/team_detail.html
+msgid "Recent form"
+msgstr "Últimos jogos"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "Win"
+msgstr "Vitória"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "Draw"
+msgstr "Empate"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "Loss"
+msgstr "Derrota"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "W"
+msgstr "V"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "D"
+msgstr "E"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "L"
+msgstr "D"
+
+#: apps/matches/services.py
+msgid "A walkover can only be recorded before the match starts."
+msgstr "O W.O. só pode ser registrado antes de o jogo começar."
+
+#: apps/matches/services.py
+msgid "A walkover cannot include recorded match events."
+msgstr "Um W.O. não pode ter lances registrados na súmula."
+
+#: apps/matches/services.py
+msgid "A walkover needs an explicit, non-draw score."
+msgstr "O W.O. precisa de um placar definido, sem empate."
+
+#: apps/matches/views.py
+msgid "Enter a valid walkover score."
+msgstr "Informe um placar de W.O. válido."
+
+#: apps/matches/views.py
+msgid "Match finished and standings updated."
+msgstr "Jogo encerrado e classificação atualizada."
+
+#: apps/matches/views.py
+msgid "Match period updated."
+msgstr "Período do jogo atualizado."
+
+#: apps/matches/services.py
+msgid "The match cannot be finished yet."
+msgstr "O jogo ainda não pode ser encerrado."
+
+#: apps/matches/services.py
+msgid "This match is already closed."
+msgstr "Este jogo já está encerrado."
+
+#: apps/matches/services.py
+msgid "This period transition is not allowed."
+msgstr "Essa mudança de período não é permitida."
+
+#: apps/matches/services.py
+msgid "This role is not allowed for this event."
+msgstr "Esse papel não é permitido para este tipo de lance."
+
+#: apps/matches/views.py
+msgid "Unknown match action."
+msgstr "Ação desconhecida."
+
+#: apps/matches/views.py
+msgid "Walkover recorded and standings updated."
+msgstr "W.O. registrado e classificação atualizada."
+
+#: apps/matches/services.py
+msgid "Walkover scores must be between 0 and 99."
+msgstr "O placar do W.O. deve ficar entre 0 e 99."
+
+#: apps/matches/templates/matches/match_sheet.html
+msgid "Finish match"
+msgstr "Encerrar jogo"
+
+#: apps/matches/templates/matches/match_sheet.html
+msgid "Match control"
+msgstr "Controle da partida"
+
+#: apps/matches/templates/matches/match_sheet.html
+msgid "Record walkover"
+msgstr "Registrar W.O."
+
+#: apps/matches/services.py
+msgid "A penalty shoot-out must have a winner before finishing."
+msgstr "A disputa de pênaltis precisa ter um vencedor antes de encerrar."
+
+#: apps/matches/services.py
+msgid "Only active players registered for this team may be listed."
+msgstr "Só jogadores com inscrição ativa neste time podem ser relacionados."
+
+#: apps/championships/views.py
+msgid "Invalid team for this championship."
+msgstr "Time inválido para este campeonato."
+
+#: apps/championships/templates/championships/championship_detail.html
+msgid "No group assigned"
+msgstr "Sem grupo definido"
