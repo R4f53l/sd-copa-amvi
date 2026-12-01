@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Copa AMVI · "Matchday" design system, on top of Bootstrap 5.
-   Light, quiet surfaces; pitch green as the one accent; scoreboard type for
-   numbers; line icons from templates/includes/icons.svg.
+   Copa AMVI · identidade visual de dia de jogo, sobre o Bootstrap 5.
+   Superfícies claras e discretas, verde do campo como destaque, números
+   com estilo de placar e ícones de linha de templates/includes/icons.svg.
    ========================================================================== */
 
 :root {
-  /* Pitch */
+  /* Campo */
   --pitch-950: #04210f;
   --pitch-900: #062b17;
   --pitch-800: #0a3d22;
@@ -15,7 +15,7 @@
   --pitch-100: #dff0e6;
   --pitch-50: #eff7f2;
 
-  /* Neutrals (green-tinted) */
+  /* Tons neutros (com nuance de verde) */
   --chalk: #fbfcfb;
   --paper: #ffffff;
   --mist: #f3f5f3;
@@ -25,7 +25,7 @@
   --ink-2: #46544b;
   --ink-3: #6f7c74;
 
-  /* Signals */
+  /* Cores de sinalização */
   --gold: #e9b52b;
   --yellow-card: #f5c518;
   --red-card: #dc3545;
@@ -45,7 +45,7 @@
 
   --ease-out: cubic-bezier(.22, 1, .36, 1);
 
-  /* Bootstrap bridge */
+  /* Integração com o Bootstrap */
   --bs-body-font-family: var(--font-ui);
   --bs-body-bg: var(--chalk);
   --bs-body-color: var(--ink);
@@ -88,7 +88,7 @@ a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:not(.btn):not(.nav-link):not(.dropdown-item) { text-decoration: none; }
 a:not(.btn):not(.nav-link):not(.dropdown-item):hover { text-decoration: underline; }
 
-/* --- Type ---------------------------------------------------------------- */
+/* --- Tipografia ---------------------------------------------------------- */
 
 h1, h2, h3, .h1, .h2, .h3, .h4, .h5 { color: var(--ink); letter-spacing: -.02em; }
 h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
@@ -115,7 +115,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .text-muted { color: var(--ink-3) !important; }
 .small, small { font-size: .875rem; }
 
-/* --- Icons --------------------------------------------------------------- */
+/* --- Ícones -------------------------------------------------------------- */
 
 .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -145,7 +145,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   flex-shrink: 0;
 }
 
-/* --- Navigation (translucent material) ----------------------------------- */
+/* --- Navegação (camada translúcida) -------------------------------------- */
 
 .amvi-navbar {
   position: sticky;
@@ -251,7 +251,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   text-transform: uppercase;
 }
 
-/* Menus: a lighter, floating layer */
+/* Menus: uma camada flutuante mais clara */
 .dropdown-menu {
   --bs-dropdown-border-color: var(--line);
   --bs-dropdown-border-radius: var(--radius);
@@ -277,7 +277,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .dropdown-header { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .dropdown-divider { border-color: var(--line); margin: .35rem .2rem; }
 
-/* --- Buttons: instant press feedback ------------------------------------ */
+/* --- Botões: resposta imediata ao clique --------------------------------- */
 
 .btn {
   --bs-btn-font-weight: 600;
@@ -372,7 +372,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 
 .btn-icon { --bs-btn-padding-x: .5rem; aspect-ratio: 1; }
 
-/* --- Surfaces ------------------------------------------------------------ */
+/* --- Superfícies --------------------------------------------------------- */
 
 .card {
   --bs-card-border-color: var(--line);
@@ -410,7 +410,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .empty-state p { margin: 0; }
 .empty-state .title { color: var(--ink); font-weight: 600; }
 
-/* --- Page header & breadcrumb ------------------------------------------- */
+/* --- Cabeçalho da página e trilha de navegação --------------------------- */
 
 .page-header { margin-bottom: 1.5rem !important; }
 .page-header h1, .page-header .h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 750; letter-spacing: -.028em; margin-bottom: .2rem !important; }
@@ -427,7 +427,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .breadcrumb a:hover { color: var(--ink); }
 .breadcrumb-item.active { color: var(--ink-2); }
 
-/* --- Sub-navigation (segmented control) ---------------------------------- */
+/* --- Subnavegação (controle segmentado) ---------------------------------- */
 
 .segmented {
   display: inline-flex;
@@ -457,7 +457,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 }
 .segmented .nav-link.active .icon { color: var(--pitch-600); }
 
-/* --- Forms --------------------------------------------------------------- */
+/* --- Formulários --------------------------------------------------------- */
 
 .form-label { font-size: .86rem; font-weight: 600; color: var(--ink-2); margin-bottom: .35rem; }
 .form-text { color: var(--ink-3); font-size: .8rem; }
@@ -490,7 +490,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .filter-bar { padding: 1rem !important; }
 .filter-bar .form-label { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
 
-/* --- Alerts -------------------------------------------------------------- */
+/* --- Alertas ------------------------------------------------------------- */
 
 .alert {
   display: flex;
@@ -509,7 +509,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .alert-dismissible { padding-right: 3rem; }
 .alert .btn-close { padding: 1.05rem 1rem; }
 
-/* --- Tables -------------------------------------------------------------- */
+/* --- Tabelas ------------------------------------------------------------- */
 
 .table {
   --bs-table-bg: transparent;
@@ -556,7 +556,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   color: var(--ink-2);
 }
 
-/* --- Pagination ---------------------------------------------------------- */
+/* --- Paginação ----------------------------------------------------------- */
 
 .pagination { --bs-pagination-border-radius: 11px; gap: .35rem; margin-top: 1.5rem; }
 .pagination .page-link {
@@ -573,7 +573,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .pagination .page-link:hover { background: var(--mist); color: var(--ink); }
 .pagination .disabled .page-link { background: transparent; border-color: transparent; color: var(--ink-3); }
 
-/* --- Team badge ---------------------------------------------------------- */
+/* --- Escudo do time ------------------------------------------------------ */
 
 .team-badge {
   display: inline-grid;
@@ -591,7 +591,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 }
 .team-badge img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 
-/* --- Status pills -------------------------------------------------------- */
+/* --- Marcadores de status ------------------------------------------------ */
 
 .status-pill {
   display: inline-flex;
@@ -631,7 +631,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   to { transform: scale(1.6); opacity: 0; }
 }
 
-/* --- Pitch hero (home & match sheet) ------------------------------------- */
+/* --- Destaque do campo (início e súmula) --------------------------------- */
 
 .pitch {
   position: relative;
@@ -681,7 +681,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .hero-stat .display-num { font-size: 3rem; color: #fff; }
 .hero-stat .label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / 65%); }
 
-/* --- Section headings ---------------------------------------------------- */
+/* --- Títulos das seções -------------------------------------------------- */
 
 .section-head {
   display: flex;
@@ -705,7 +705,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 }
 .group-title .icon { color: var(--gold); }
 
-/* --- Fixture card -------------------------------------------------------- */
+/* --- Cartão da partida --------------------------------------------------- */
 
 .fixture-card {
   position: relative;
@@ -769,7 +769,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   .fixture-score { min-width: 3.6rem; padding: .25rem .5rem; font-size: 1.25rem; }
 }
 
-/* --- Scoreboard (match sheet) -------------------------------------------- */
+/* --- Placar (súmula) ----------------------------------------------------- */
 
 .scoreboard .card-body { padding: 1.5rem; }
 @media (min-width: 768px) { .scoreboard .card-body { padding: 2rem 2.5rem; } }
@@ -817,7 +817,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 
 .broadcast { max-width: 50rem; margin-inline: auto; border-radius: var(--radius); }
 
-/* --- Event picker -------------------------------------------------------- */
+/* --- Seletor de ocorrências ---------------------------------------------- */
 
 .event-picker {
   display: grid;
@@ -868,7 +868,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   font-size: .72rem;
 }
 
-/* --- Timeline ------------------------------------------------------------ */
+/* --- Linha do tempo ------------------------------------------------------ */
 
 .timeline { list-style: none; margin: 0; padding: .5rem 0; }
 
@@ -880,7 +880,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   gap: .85rem;
   padding: .85rem 1.15rem;
 }
-/* the rail */
+/* trilho vertical */
 .timeline-item::before {
   content: "";
   position: absolute;
@@ -927,7 +927,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   .timeline-minute { font-size: 1.1rem; }
 }
 
-/* --- Rankings ------------------------------------------------------------ */
+/* --- Classificações individuais ----------------------------------------- */
 
 .ranking { list-style: none; margin: 0; padding: 0; }
 .ranking li { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; }
@@ -955,7 +955,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .card-chip.is-yellow { background: var(--yellow-card); }
 .card-chip.is-red { background: var(--red-card); }
 
-/* --- Stat tiles (team campaign) ----------------------------------------- */
+/* --- Indicadores da campanha do time ------------------------------------ */
 
 .stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
 @media (min-width: 768px) { .stat-tiles { grid-template-columns: repeat(6, 1fr); } }
@@ -965,7 +965,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .stat-tile.is-win .display-num { color: var(--pitch-600); }
 .stat-tile.is-loss .display-num { color: var(--red-card); }
 
-/* --- Team profile -------------------------------------------------------- */
+/* --- Perfil do time ------------------------------------------------------ */
 
 .team-hero { position: relative; overflow: hidden; }
 .team-hero::before {
@@ -978,12 +978,12 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .team-hero h1 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); font-weight: 800; letter-spacing: -.03em; }
 .team-hero .meta-row { color: var(--ink-3); }
 
-/* --- Standings table ----------------------------------------------------- */
+/* --- Tabela de classificação -------------------------------------------- */
 
 .standings td.pts { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
 .standings tbody tr:first-child td:first-child { color: var(--gold); font-weight: 700; }
 
-/* --- Lineup editor ------------------------------------------------------- */
+/* --- Editor da escalação ------------------------------------------------- */
 
 .lineup-row { transition: background-color .15s ease; }
 .lineup-row.is-starter { background: var(--pitch-50); }
@@ -1007,7 +1007,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .btn-check:checked + .btn-outline-success { --bs-btn-active-bg: var(--pitch-600); --bs-btn-active-color: #fff; }
 .btn-check:checked + .btn-outline-primary { --bs-btn-active-bg: var(--pitch-800); --bs-btn-active-color: #fff; }
 
-/* --- Auth ---------------------------------------------------------------- */
+/* --- Autenticação -------------------------------------------------------- */
 
 .auth-card { overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-3); }
 .auth-hero { min-height: 100%; padding: 2.25rem !important; }
@@ -1026,12 +1026,12 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 }
 .auth-hero .brand-tile .icon { width: 1.8rem; height: 1.8rem; stroke-width: 1.5; }
 
-/* --- Footer -------------------------------------------------------------- */
+/* --- Rodapé -------------------------------------------------------------- */
 
 .amvi-footer { color: var(--ink-3); font-size: .82rem; border-color: var(--line) !important; }
 .amvi-footer .brand { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--ink-2); }
 
-/* --- Utilities ----------------------------------------------------------- */
+/* --- Utilitários --------------------------------------------------------- */
 
 .min-w-0 { min-width: 0; }
 .gap-tight { gap: .35rem; }
@@ -1040,7 +1040,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
    Round 2: navigation, page heads, widgets, pitch lineup, cards, forms
    ========================================================================== */
 
-/* --- Mobile tab bar (thumb-reach navigation) ----------------------------- */
+/* --- Barra de navegação móvel (ao alcance do polegar) -------------------- */
 
 .tabbar {
   position: fixed;
@@ -1081,7 +1081,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
   .lineup-counter { top: 4rem; }
 }
 
-/* --- Page head ----------------------------------------------------------- */
+/* --- Cabeçalho da página ------------------------------------------------- */
 
 .page-head {
   display: flex;
@@ -1097,7 +1097,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .page-head h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 750; letter-spacing: -.028em; margin: 0 0 .1rem; }
 .page-head p { margin: 0; color: var(--ink-3); font-size: .95rem; }
 
-/* --- Home widgets -------------------------------------------------------- */
+/* --- Componentes da página inicial -------------------------------------- */
 
 .mini-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .mini-table th {
@@ -1118,7 +1118,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .mini-table td.pts { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
 .mini-table .grp { flex: none; font-size: .7rem; font-weight: 650; color: var(--ink-3); background: var(--mist); border-radius: 6px; padding: .1rem .4rem; }
 
-/* --- Recent form chips --------------------------------------------------- */
+/* --- Indicadores dos resultados recentes -------------------------------- */
 
 .form-chips { display: inline-flex; gap: .3rem; }
 .form-chip {
@@ -1136,7 +1136,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .form-chip.is-D { background: #8a978f; }
 .form-chip.is-L { background: var(--red-card); }
 
-/* --- Lineup drawn on the pitch ------------------------------------------- */
+/* --- Escalação desenhada no campo --------------------------------------- */
 
 .lineup-pitch {
   position: relative;
@@ -1230,7 +1230,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 }
 .bench-player .shirt { min-width: 1.6rem; height: 1.45rem; border-radius: 999px; font-size: .85rem; }
 
-/* --- Team cards ---------------------------------------------------------- */
+/* --- Cartões dos times --------------------------------------------------- */
 
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .team-card { position: relative; overflow: hidden; transition: box-shadow .18s var(--ease-out), border-color .18s ease, transform .18s var(--ease-out); }
@@ -1245,7 +1245,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .team-card .meta-row { flex-direction: column; align-items: flex-start; gap: .25rem; font-size: .84rem; color: var(--ink-3); }
 .team-card .card-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
 
-/* --- Championship cards -------------------------------------------------- */
+/* --- Cartões dos campeonatos -------------------------------------------- */
 
 .champ-card { overflow: hidden; border: 0; box-shadow: var(--shadow-2); }
 .champ-card .pitch { border-radius: 0; box-shadow: none; padding: 1.4rem 1.5rem; }
@@ -1256,7 +1256,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .champ-card .card-body { position: relative; }
 .champ-card .card-foot { position: relative; z-index: 1; }
 
-/* --- Group standings ----------------------------------------------------- */
+/* --- Classificação por grupo -------------------------------------------- */
 
 .group-card + .group-card { margin-top: 1.25rem; }
 .group-card .card-header { display: flex; align-items: center; justify-content: space-between; }
@@ -1278,7 +1278,7 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .standings .num { text-align: center; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .page-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 
-/* --- Forms in sections --------------------------------------------------- */
+/* --- Formulários dentro das seções -------------------------------------- */
 
 form .card .section-title {
   display: flex;
@@ -1302,7 +1302,7 @@ form .card .section-title::before {
 }
 input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
 
-/* --- Accessibility preferences ------------------------------------------- */
+/* --- Preferências de acessibilidade ------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -1320,7 +1320,7 @@ input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
   .amvi-navbar { background: var(--chalk); }
 }
 
-/* --- Round 2 refinements ------------------------------------------------- */
+/* --- Ajustes da segunda rodada ------------------------------------------- */
 
 .standings { table-layout: fixed; min-width: 34rem; }
 .standings th { width: 3.25rem; }
@@ -1333,7 +1333,7 @@ input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
   background: linear-gradient(115deg, color-mix(in srgb, var(--team-color, var(--pitch-600)) 9%, var(--paper)) 0%, var(--paper) 55%);
 }
 
-/* --- Match control (period, final whistle, walkover) --------------------- */
+/* --- Controle da partida (período, encerramento e W.O.) ------------------ */
 
 .match-control-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .match-control .status-pill { margin-top: .2rem; }
@@ -1352,7 +1352,7 @@ input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
 .walkover[open] summary { color: #9b1c25; }
 .walkover .form-control { max-width: 9rem; }
 
-/* --- Home standings split by group --------------------------------------- */
+/* --- Classificação por grupo na página inicial --------------------------- */
 
 .mini-table tr.grp-row td {
   padding: .9rem .4rem .45rem;
@@ -1367,7 +1367,7 @@ input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
 .group-badge.sm { width: 1.4rem; height: 1.4rem; border-radius: 7px; font-size: .9rem; margin-right: .5rem; vertical-align: -.15em; }
 .mini-table tr.is-leader td.pos { color: var(--gold); }
 
-/* --- Standings on phones: position, team, PTS, J, SG and actions ---------- */
+/* --- Classificação no celular: posição, time, pontos, jogos, saldo e ações - */
 
 @media (max-width: 575.98px) {
   .standings { min-width: 0; }

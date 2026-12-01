@@ -228,7 +228,7 @@ class CityUpdateView(FeedbackFormMixin, UpdateView):
 
 
 class TeamDetailView(DetailView):
-    """Public team page: profile, campaign, squad, fixtures and scorers."""
+    """Página pública com perfil, campanha, elenco, jogos e artilheiros."""
 
     model = Team
     template_name = "teams/team_detail.html"
@@ -291,14 +291,14 @@ class TeamDetailView(DetailView):
         return context
 
 
-FORM_LENGTH = 5  # results shown as the team's recent form
+FORM_LENGTH = 5  # quantidade de resultados recentes exibidos na campanha
 
 
 def campaign(entry, finished_matches):
-    """Played/won/drawn/lost and goals of ``entry`` in finished matches."""
+    """Calcula os resultados e gols de ``entry`` nas partidas encerradas."""
     record = {"played": 0, "wins": 0, "draws": 0, "losses": 0}
     goals_for = goals_against = 0
-    form = []  # "W" / "D" / "L", in the order of ``finished_matches``
+    form = []  # "W" / "D" / "L", na ordem de ``finished_matches``
     for match in finished_matches:
         is_home = match.home_team_id == entry.pk
         scored = match.home_score if is_home else match.away_score

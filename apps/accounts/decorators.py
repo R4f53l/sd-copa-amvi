@@ -1,4 +1,4 @@
-"""Shared access rules for server-rendered views."""
+"""Regras de acesso compartilhadas pelas páginas renderizadas no servidor."""
 
 from functools import wraps
 
@@ -9,7 +9,7 @@ from django.shortcuts import resolve_url
 
 
 def is_admin(user):
-    """Return whether the user has administrator privileges."""
+    # informa se o usuário tem privilégios de administrador.
     return user.is_authenticated and (
         user.is_superuser
         or user.is_staff
@@ -18,24 +18,24 @@ def is_admin(user):
 
 
 def is_mesario_ou_admin(user):
-    """Return whether the user may use the match operations panel."""
+    # informa se o usuário pode acessar o painel de operação das partidas.
     return user.is_authenticated and (
         is_admin(user) or getattr(user, "role", None) == "TABLE_OFFICIAL"
     )
 
 
 def admin_required(view_func):
-    """Require login and administrator privileges for a function view."""
+    # exige login e privilégios de administrador em uma view baseada em função.
     return _role_required(is_admin)(view_func)
 
 
 def mesario_ou_admin_required(view_func):
-    """Require login and an administrator or table official role."""
+    # exige login e perfil de administrador ou mesário.
     return _role_required(is_mesario_ou_admin)(view_func)
 
 
 def _role_required(test_func):
-    """Redirect anonymous users and return 403 for authenticated denials."""
+    # redireciona visitantes e responde 403 quando um usuário não tem acesso.
 
     def decorator(view_func):
         @wraps(view_func)
@@ -53,14 +53,14 @@ def _role_required(test_func):
 
 
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """CBV equivalent of :func:`admin_required`."""
+    # versão para views baseadas em classe de :func:`admin_required`
 
     def test_func(self):
         return is_admin(self.request.user)
 
 
 class MesarioOuAdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """CBV equivalent of :func:`mesario_ou_admin_required`."""
+    """Aplica a regra de acesso de mesário/admin à view."""
 
     def test_func(self):
         return is_mesario_ou_admin(self.request.user)

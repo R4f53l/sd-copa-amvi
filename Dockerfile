@@ -1,4 +1,4 @@
-# Production image: Django served by Daphne (HTTP + WebSocket).
+# Imagem de produção: Django servido pelo Daphne (HTTP + WebSocket).
 #   docker compose -f docker-compose.prod.yml build
 FROM python:3.12-slim
 
@@ -14,8 +14,8 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
-# Static files are collected at build time (no database needed) and
-# copied to the shared volume that Nginx serves on startup.
+# Os arquivos estáticos são reunidos durante a compilação (sem precisar do banco)
+# e copiados para o volume compartilhado servido pelo Nginx ao iniciar.
 RUN SECRET_KEY=build-only DEBUG=False \
     DATABASE_URL=sqlite:////tmp/build.sqlite3 \
     python manage.py collectstatic --noinput --verbosity 0 \

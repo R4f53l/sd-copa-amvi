@@ -41,7 +41,7 @@ class Championship(TimeStampedModel):
     start_date = models.DateField(_("start date"), null=True, blank=True)
     end_date = models.DateField(_("end date"), null=True, blank=True)
 
-    # Scoring rules, configurable per edition.
+    # regras de pontuacao, configuradas por edicao.
     points_per_win = models.PositiveSmallIntegerField(
         _("points per win"), default=3
     )
@@ -52,7 +52,7 @@ class Championship(TimeStampedModel):
         _("points per loss"), default=0
     )
 
-    # Disciplinary rules used to compute suspensions.
+    # regras disciplinares p computar suspensao.
     yellow_cards_for_suspension = models.PositiveSmallIntegerField(
         _("yellow cards for suspension"), default=3
     )
@@ -89,17 +89,7 @@ class Championship(TimeStampedModel):
 
 
 class ChampionshipTeam(TimeStampedModel):
-    """
-    A team's participation in a championship (TimeCampeonato).
 
-    The standings columns are a denormalised read model: they are
-    recomputed by the matches service layer whenever a match result
-    changes, so the public standings endpoint is a single cheap query.
-
-    ``rank`` is also written by that service. Tie-break rules such as
-    head-to-head results cannot be expressed as a SQL ORDER BY, so the
-    service applies the full regulation and stores the final position.
-    """
 
     championship = models.ForeignKey(
         Championship,
@@ -121,7 +111,7 @@ class ChampionshipTeam(TimeStampedModel):
     )
     is_withdrawn = models.BooleanField(_("withdrawn"), default=False)
 
-    # Consolidated standings (read model).
+    # Classificação consolidada, preparada para leitura.
     played = models.PositiveSmallIntegerField(_("played"), default=0)
     wins = models.PositiveSmallIntegerField(_("wins"), default=0)
     draws = models.PositiveSmallIntegerField(_("draws"), default=0)
@@ -138,7 +128,7 @@ class ChampionshipTeam(TimeStampedModel):
     points_deducted = models.PositiveSmallIntegerField(
         _("points deducted"), default=0
     )
-    # Fair-play tie-breakers.
+
     yellow_cards = models.PositiveSmallIntegerField(
         _("yellow cards"), default=0
     )
@@ -171,11 +161,10 @@ class ChampionshipTeam(TimeStampedModel):
 
 class PlayerRegistration(TimeStampedModel):
     """
-    Links a player to a team within a championship (JogadorTime).
+    Linka um jogador a um campenato.
 
-    Rows are never deleted when a player leaves: ``released_on`` is set
-    instead, which preserves the historical record of every event the
-    player took part in.
+    As linhas não são excluídas quando o jogador sai: ``released_on`` é
+    preenchido no banco para preservar o histórico.
     """
 
     class Status(models.TextChoices):
@@ -234,8 +223,9 @@ class PlayerRegistration(TimeStampedModel):
         return f"{number}{self.player} ({self.championship_team.team})"
 
     def clean(self):
-        # A player may only be active for one team per championship.
-        # This spans a join, so it cannot be a database constraint.
+        # O jogador só pode estar ativo em um time por campeonato.
+        # Como a regra atravessa uma relação, não pode ser uma restrição
+        # aplicada diretamente pelo banco.
         if (
             self.status == self.Status.RELEASED
             or not self.championship_team_id

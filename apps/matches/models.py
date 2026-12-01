@@ -43,8 +43,8 @@ class Match(TimeStampedModel):
         related_name="matches",
         verbose_name=_("championship"),
     )
-    # Pointing at ChampionshipTeam (not teams.Team) guarantees both sides
-    # are enrolled in the same championship as the match.
+    # Usar ChampionshipTeam (em vez de teams.Team) garante que os dois lados
+    # estejam inscritos no mesmo campeonato da partida.
     home_team = models.ForeignKey(
         "championships.ChampionshipTeam",
         on_delete=models.PROTECT,
@@ -94,8 +94,8 @@ class Match(TimeStampedModel):
         help_text=_("Live broadcast link (e.g. YouTube), when available."),
     )
 
-    # Consolidated score, kept in sync with scoring events by the service
-    # layer so scoreboards never need to aggregate events.
+    # O serviço mantém o placar consolidado sincronizado com as ocorrências
+    # que alteram o resultado, evitando agregar eventos a cada consulta.
     home_score = models.PositiveSmallIntegerField(_("home score"), default=0)
     away_score = models.PositiveSmallIntegerField(_("away score"), default=0)
     home_penalty_score = models.PositiveSmallIntegerField(
@@ -137,7 +137,8 @@ class Match(TimeStampedModel):
 
     @property
     def winner(self):
-        """Winning ChampionshipTeam, ``None`` for draws or unfinished."""
+        # Retorna o ChampionshipTeam vencedor ou ``None`` se houver empate
+        # ou se a partida ainda não tiver sido encerrada.
         if self.status != self.Status.FINISHED:
             return None
         if self.home_score != self.away_score:
@@ -156,9 +157,9 @@ class Match(TimeStampedModel):
         return None
 
     def clean(self):
-        # Read through the *_id attributes: a side may be unset when its
-        # form field failed validation, and accessing the relation would
-        # raise instead of reporting the error.
+        # Leia os atributos *_id: um dos lados pode estar vazio se o campo
+        # do formulário falhou na validação. Acessar a relação nesse caso
+        # geraria uma exceção em vez de informar o erro corretamente.
         for name in ("home_team", "away_team"):
             if not getattr(self, f"{name}_id"):
                 continue
@@ -207,7 +208,7 @@ class Match(TimeStampedModel):
 
 
 class Lineup(TimeStampedModel):
-    """One row per player listed on the match sheet (Escalacao)."""
+    #Uma linha para cada jogador relacionado na súmula (escalação).
 
     class Role(models.TextChoices):
         STARTER = "STARTER", _("Starter")
@@ -234,7 +235,7 @@ class Lineup(TimeStampedModel):
     role = models.CharField(
         _("role"), max_length=20, choices=Role.choices, default=Role.STARTER
     )
-    # Snapshot: the registration number may change later in the season.
+    # Cópia do número: a camisa do jogador pode mudar durante a temporada.
     shirt_number = models.PositiveSmallIntegerField(
         _("shirt number"), null=True, blank=True
     )
@@ -281,9 +282,9 @@ class Lineup(TimeStampedModel):
 
 class EventType(models.Model):
     """
-    Catalogue of match events (TipoEvento), e.g. goal, own goal, yellow
-    card, substitution. Stored as data rather than choices so the
-    organisers can add types without a deploy.
+    Catálogo de ocorrências da partida (TipoEvento), como gol, gol contra,
+    cartão amarelo e substituição. Os tipos ficam no banco, não como opções
+    fixas no código, para que a organização possa adicioná-los sem novo deploy.
     """
 
     class ScoreEffect(models.TextChoices):
@@ -343,8 +344,8 @@ class EventType(models.Model):
 
 class EventRole(models.Model):
     """
-    Role a player plays in an event (PapelEvento), e.g. scorer, assist,
-    player in, player out, booked player.
+    Função desempenhada por um jogador numa ocorrência (PapelEvento), como
+    autor do gol, assistência, jogador que entra ou sai e jogador punido.
     """
 
     code = models.SlugField(_("code"), max_length=40, unique=True)
@@ -368,13 +369,13 @@ class EventRole(models.Model):
 
 class MatchEvent(TimeStampedModel):
     """
-    A single occurrence recorded by a table official (EventoJogo).
+    Uma ocorrência específica registrada pelo mesário (EventoJogo).
 
-    Events are never hard-deleted: corrections set ``is_canceled`` so the
-    live feed can broadcast the reversal and the audit trail is preserved.
+    As ocorrências não são apagadas de vez: correções marcamos ``is_canceled``
+    para atualizar o acompanhamento ao vivo e preservar o histórico.
     """
 
-    # Integer values so that ordering by period follows the match timeline.
+    # Valores inteiros permitem ordenar os períodos na sequência da partida.
     class Period(models.IntegerChoices):
         FIRST_HALF = 1, _("First half")
         SECOND_HALF = 2, _("Second half")
@@ -482,7 +483,8 @@ class MatchEvent(TimeStampedModel):
 
 
 class MatchEventParticipant(models.Model):
-    """Player involved in an event and in which role (EventoParticipante)."""
+    # Jogador que participou de uma ocorrência e a função que exerceu
+    # (EventoParticipante).
 
     event = models.ForeignKey(
         MatchEvent,
@@ -517,9 +519,9 @@ class MatchEventParticipant(models.Model):
         return f"{self.player_registration.player} ({self.role})"
 
     def clean(self):
-        # Only runs once the event is saved. When an event and its
-        # participants are created together, the match sheet service
-        # must perform these checks.
+        # Só executa depois que a ocorrência foi salva. Quando ocorrência e
+        # participantes são criados juntos, o serviço da súmula precisa
+        # validar esses dados.
         if not (self.event_id and self.role_id):
             return
         if not self.role.event_types.filter(

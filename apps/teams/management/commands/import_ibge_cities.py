@@ -1,5 +1,5 @@
 """
-Import the municipalities of a Brazilian state from the IBGE open-data API
+Importa os municípios de um estado brasileiro pela API de dados abertos do IBGE
 (https://servicodados.ibge.gov.br/api/docs/localidades).
 
     python manage.py import_ibge_cities            # Piauí
@@ -21,8 +21,8 @@ HOME_STATE = "PI"
 
 
 def city_slug(name, state):
-    # Piauí cities keep plain slugs (as in the demo data); other states get
-    # a suffix because slugs are unique and names repeat across states.
+    # No Piauí, os slugs seguem o padrão dos dados de demonstração; os demais
+    # estados recebem um sufixo, pois os nomes podem se repetir.
     slug = slugify(name)
     return slug if state == HOME_STATE else f"{slug}-{state.lower()}"
 

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Container start-up: publish static files, apply migrations, run the app.
+# Inicialização do contêiner: publica arquivos estáticos, aplica migrations e inicia o app.
 set -e
 
-# Nginx serves /static/ from this shared volume.
+# O Nginx serve /static/ a partir deste volume compartilhado.
 if [ -d /srv/static ]; then
     cp -r /app/staticfiles/. /srv/static/
 fi

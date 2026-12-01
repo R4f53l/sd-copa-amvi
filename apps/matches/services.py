@@ -1,9 +1,9 @@
 """
-Business rules for match sheets: lineups, events and the consolidated
-score.
+Regras de negócio da súmula: escalações, ocorrências e placar consolidado.
 
-Views (and later the REST API) call these functions instead of touching
-the models directly, so every entry point enforces the same rules.
+As views (e futuramente a API REST) chamam estas funções em vez de alterar
+os modelos diretamente. Assim, todos os pontos de entrada seguem as
+mesmas regras.
 """
 
 import logging
@@ -22,14 +22,14 @@ from .models import EventType, Lineup, Match, MatchEvent, MatchEventParticipant
 
 logger = logging.getLogger(__name__)
 
-# Laws of the Game: a match cannot start with fewer than 7 players.
+# Regra do jogo: uma partida não pode começar com menos de 7 jogadores.
 MIN_STARTERS = 7
 MAX_STARTERS = 11
 
-# Roles that do not have to be filled when recording an event.
+# Funções que não precisam ser preenchidas ao registrar uma ocorrência.
 OPTIONAL_ROLES = frozenset({"assist", "goalkeeper"})
-# Roles played by someone from the *other* team (e.g. the goalkeeper who
-# faces a penalty).
+# Funções exercidas por alguém do *outro* time (por exemplo, o goleiro
+# que defende uma cobrança de pênalti).
 OPPONENT_ROLES = frozenset({"goalkeeper"})
 
 SHOOTOUT_GOAL = "shootout-goal"
@@ -59,11 +59,11 @@ async def _send_match_update(match_id):
 
 
 def broadcast_match_update(match_id):
-    """Notify live viewers only after the database transaction commits."""
+    # Avisa quem acompanha a partida ao vivo após confirmar a transação.
     if get_channel_layer() is not None:
         try:
             async_to_sync(_send_match_update)(match_id)
-        except Exception:  # noqa: BLE001 - live updates must not fail saves
+        except Exception:  # noqa: BLE001 - falhas ao avisar não podem impedir o salvamento
             logger.exception(
                 "Could not broadcast update for match %s", match_id
             )
@@ -74,7 +74,7 @@ def _broadcast_on_commit(match_id):
 
 
 def is_locked(match):
-    """Finished or canceled matches have a closed match sheet."""
+    # Partidas encerradas ou canceladas têm a súmula bloqueada.
     return match.status in LOCKED_STATUSES
 
 
@@ -87,25 +87,26 @@ def ensure_editable(match):
 
 def _lock_match(match_id):
     """
-    Re-read the match with a row lock held until the transaction ends.
+    Busca novamente a partida e mantém um bloqueio na linha até o fim
+    da transação.
 
-    Every write to a match sheet (events, periods, final whistle) takes this
-    lock first, so concurrent requests are applied one after the other and
-    always see the latest committed state.
+    Qualquer alteração na súmula (ocorrências, períodos ou encerramento) obtém
+    esse bloqueio primeiro. Assim, requisições simultâneas são processadas em
+    sequência e sempre veem o estado mais recente já confirmado.
     """
     return Match.objects.select_for_update().get(pk=match_id)
 
 
 # ---------------------------------------------------------------------------
-# Lineups
+# Escalações
 # ---------------------------------------------------------------------------
 
 
 def lineup_candidates(match, team):
     """
-    Registrations that may appear on the team's match sheet: every active
-    player, plus anyone already listed (so they can be removed even if
-    their registration changed afterwards).
+    Inscrições que podem aparecer na súmula do time: todos os jogadores ativos
+    e também quem já estiver listado, para permitir sua remoção mesmo que a
+    inscrição tenha mudado depois.
     """
     listed_ids = match.lineups.filter(team=team).values(
         "player_registration_id"
@@ -121,7 +122,7 @@ def lineup_candidates(match, team):
 
 
 def registrations_with_events(match, team):
-    """Players of the team involved in non-canceled events of the match."""
+    """Lista jogadores do time em ocorrências não canceladas da partida."""
     return set(
         MatchEventParticipant.objects.filter(
             event__match=match,
@@ -134,11 +135,11 @@ def registrations_with_events(match, team):
 @transaction.atomic
 def save_lineup(match, team, entries):
     """
-    Replace the team's match sheet.
+    Substitui a escalação do time na súmula.
 
-    ``entries`` is a list of dicts with ``registration``, ``role``,
-    ``shirt_number``, ``position`` and ``is_captain``. Validation is done
-    by ``LineupFormSet``; this function only persists the result.
+    ``entries`` é uma lista de dicionários com ``registration``, ``role``,
+    ``shirt_number``, ``position`` e ``is_captain``. A validação fica em
+    ``LineupFormSet``; esta função apenas salva o resultado.
     """
     ensure_editable(match)
     unavailable = [
@@ -167,14 +168,15 @@ def save_lineup(match, team, entries):
 
 
 # ---------------------------------------------------------------------------
-# Events
+# Ocorrências
 # ---------------------------------------------------------------------------
 
 
 def validate_participants(match, event_type, team, participants):
     """
-    ``participants`` maps each ``EventRole`` to a ``Lineup`` entry (or
-    ``None``). Raises ``ValidationError`` keyed by role code.
+    ``participants`` relaciona cada ``EventRole`` a uma escalação ``Lineup``
+    (ou ``None``). Em caso de erro, gera ``ValidationError`` usando o
+    código da função.
     """
     errors = {}
     seen = {}
@@ -226,13 +228,13 @@ def record_event(
     description="",
     participants=None,
 ):
-    """Record an event with its participants and refresh the score.
+    """Registra uma ocorrência com seus participantes e atualiza o placar.
 
-    ``recorded_by`` is the user responsible for the entry (audit trail).
+    ``recorded_by`` identifica quem fez o registro, mantendo o histórico.
     """
-    # Lock the match row so two events recorded at the same moment are
-    # serialized: the second transaction waits and recounts the score
-    # with the first event already committed.
+    # Bloqueia a linha da partida para serializar ocorrências registradas ao
+    # mesmo tempo: a segunda transação espera e recalcula o placar
+    # depois que a primeira termina.
     match = _lock_match(match.pk)
     ensure_editable(match)
     participants = participants or {}
@@ -265,9 +267,13 @@ def record_event(
 
 @transaction.atomic
 def cancel_event(event, *, reason, canceled_by=None):
-    """Soft-cancel an event (kept for auditing) and refresh the score."""
-    # Same lock order as record_event (match first) to avoid deadlocks,
-    # then re-read the event so a double cancellation is detected.
+    """Cancela a ocorrência sem apagá-la e atualiza o placar.
+
+    O histórico da ocorrência é preservado.
+    """
+    # Mantém a mesma ordem de bloqueio de record_event (primeiro a partida)
+    # para evitar deadlocks. Depois, busca a ocorrência novamente para
+    # detectar uma segunda tentativa de cancelamento.
     match = _lock_match(event.match_id)
     ensure_editable(match)
     event = MatchEvent.objects.select_for_update().get(pk=event.pk)
@@ -293,7 +299,8 @@ def cancel_event(event, *, reason, canceled_by=None):
 
 @transaction.atomic
 def advance_period(match, target_status):
-    """Move a match through its permitted periods, rejecting invalid jumps."""
+    """Avança a partida pelos períodos permitidos e rejeita mudanças inválidas.
+    """
     match = _lock_match(match.pk)
     allowed = NEXT_PERIODS.get(match.status, ())
     if target_status not in allowed or target_status == Match.Status.FINISHED:
@@ -312,10 +319,10 @@ def advance_period(match, target_status):
 def finish_match(
     match, *, walkover=False, home_score=None, away_score=None
 ):
-    """Close a match and atomically refresh standings and suspensions.
+    """Encerra a partida e atualiza classificação e suspensões em conjunto.
 
-    Walkover scores are explicit because the competition regulations define
-    the administrative result.
+    O placar do W.O. é informado explicitamente porque o regulamento define
+    esse resultado administrativo.
     """
     from apps.championships.services import recompute_standings
 
@@ -392,10 +399,11 @@ def finish_match(
 
 def recompute_score(match, *, notify=True):
     """
-    Rebuild the consolidated score from the non-canceled events.
+    Recalcula o placar consolidado a partir das ocorrências não canceladas.
 
-    Recomputing (instead of incrementing) keeps the score correct after
-    cancellations and is cheap: a match has a few dozen events at most.
+    Recalcular, em vez de incrementar, mantém o placar correto após
+    cancelamentos. O custo é baixo, pois uma partida tem poucas dezenas
+    de ocorrências no máximo.
     """
     home = away = 0
     home_shootout = away_shootout = 0

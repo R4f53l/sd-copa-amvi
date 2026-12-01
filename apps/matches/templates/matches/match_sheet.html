@@ -11,7 +11,7 @@
   </ol>
 </nav>
 
-{# --- Scoreboard ---------------------------------------------------------- #}
+  {# --- Placar ------------------------------------------------------------- #}
 <div class="card pitch scoreboard mb-4"
      {% if live_interval %}data-live-url="{% url 'matches:live' match.pk %}" data-live-interval="{{ live_interval }}"{% if live_websocket %} data-live-ws="/ws/matches/{{ match.pk }}/"{% endif %}{% endif %}>
   {% include "includes/pitch_lines.svg" %}
@@ -98,7 +98,7 @@
 {% endif %}
 
 <div class="row g-4">
-  {# --- Record an event + lineups --------------------------------------- #}
+  {# --- Registrar ocorrência e escalações ------------------------------- #}
   {% if can_officiate and not locked %}
   <div class="col-lg-5 order-lg-2">
       <div class="card mb-4" id="record">
@@ -165,7 +165,7 @@
   </div>
   {% endif %}
 
-  {# --- Timeline -------------------------------------------------------- #}
+  {# --- Linha do tempo --------------------------------------------------- #}
   <div class="{% if locked or not can_officiate %}col-12{% else %}col-lg-7 order-lg-1{% endif %}">
     {% with embed=match.streaming_url|youtube_embed_url %}
       {% if embed %}
@@ -188,7 +188,7 @@
   </div>
 </div>
 
-{# --- Lineups (full width, after the timeline on every screen) ----------- #}
+{# --- Escalações (largura total, depois da linha do tempo em qualquer tela) #}
 <div class="section-head mt-5"><h2>{% translate "Lineups" %}</h2></div>
 <div class="row g-3">
   {% with side="home" team=match.home_team lineup=home_lineup shape=home_formation %}{% include "matches/_lineup_card.html" %}{% endwith %}

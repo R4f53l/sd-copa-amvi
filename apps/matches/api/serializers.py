@@ -1,4 +1,3 @@
-"""Read-only API representations for matches, events and player rankings."""
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers

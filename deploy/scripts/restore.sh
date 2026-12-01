@@ -1,7 +1,7 @@
 #!/bin/sh
-# Restore a backup made by backup.sh. Run from the project folder:
+# Restaura um backup criado por backup.sh. Execute na pasta do projeto:
 #   sh deploy/scripts/restore.sh backups/copa_amvi-YYYYMMDD-HHMMSS.sql.gz
-# The dump was made with --clean, so existing tables are replaced.
+# A cópia foi criada com --clean, então as tabelas existentes serão substituídas.
 set -eu
 
 COMPOSE="docker compose -f docker-compose.prod.yml"

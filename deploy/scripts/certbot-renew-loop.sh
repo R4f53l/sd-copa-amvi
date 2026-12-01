@@ -1,6 +1,6 @@
 #!/bin/sh
-# Certbot container command: try to renew the certificates twice a day.
-# certbot only renews when a certificate is within 30 days of expiry.
+# Comando do contêiner Certbot: tenta renovar os certificados duas vezes por dia.
+# O certbot só renova quando faltam 30 dias ou menos para o vencimento.
 
 trap exit TERM
 

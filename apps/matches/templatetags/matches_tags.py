@@ -1,4 +1,4 @@
-"""Template helpers for match pages (icons, status, broadcast)."""
+"""Recursos de template para as páginas de partidas."""
 
 import re
 
@@ -8,8 +8,8 @@ from apps.matches.models import EventType, Match
 
 register = template.Library()
 
-# Sprite symbols (templates/includes/icons.svg) for each event type. An
-# EventType can override it with its ``icon`` field (a symbol name).
+# Símbolos do sprite (templates/includes/icons.svg) para cada ocorrência.
+# Um EventType pode substituí-los pelo campo ``icon``.
 EVENT_ICONS = {
     "goal": "ball",
     "penalty-goal": "ball",
@@ -33,7 +33,7 @@ CATEGORY_ICONS = {
 }
 KNOWN_ICONS = set(EVENT_ICONS.values()) | set(CATEGORY_ICONS.values())
 
-# Colour family of an event (CSS class suffix ``tone-…``).
+# Família de cores da ocorrência (sufixo da classe CSS ``tone-…``).
 EVENT_TONES = {
     "goal": "goal",
     "penalty-goal": "goal",
@@ -91,7 +91,7 @@ YOUTUBE_VIDEO = re.compile(
 
 @register.filter
 def youtube_embed_url(url):
-    """Privacy-friendly embed URL for a YouTube link, or "" otherwise."""
+    """Gera uma URL privada para incorporar um vídeo do YouTube, ou ""."""
     match = YOUTUBE_VIDEO.match(url or "")
     if match is None:
         return ""

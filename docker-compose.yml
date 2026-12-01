@@ -1,4 +1,4 @@
-# Development services. The Django app runs on the host (see README).
+# Serviços de desenvolvimento. O Django roda no host (consulte o README).
 #   docker compose up -d
 services:
   db:

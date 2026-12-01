@@ -1,4 +1,4 @@
-"""WebSocket notifications for changes to a match."""
+"""Notificações WebSocket sobre mudanças em uma partida."""
 
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 

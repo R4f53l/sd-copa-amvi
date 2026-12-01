@@ -1,4 +1,4 @@
-"""Server-rendered account management and table official dashboard."""
+"""Gerenciamento de contas e painel do mesário, renderizados pelo servidor."""
 
 from django.conf import settings
 from django.contrib import messages
@@ -19,7 +19,7 @@ User = get_user_model()
 
 @admin_required
 def official_create(request):
-    """Allow administrators to create accounts that are always officials."""
+    # permite que administradores criem contas sempre com perfil de mesário
     if request.method == "POST":
         form = TableOfficialCreationForm(request.POST)
         if form.is_valid():
@@ -42,7 +42,7 @@ def official_create(request):
 
 @mesario_ou_admin_required
 def official_dashboard(request):
-    """List only the matches assigned to the signed-in user."""
+    # lista somente as partidas atribuídas à pessoa autenticada
     matches = (
         Match.objects.filter(table_officials=request.user)
         .select_related(
@@ -61,7 +61,7 @@ def official_dashboard(request):
 
 
 class PasswordChangeView(auth_views.PasswordChangeView):
-    """Django's session-authenticated password change with project template."""
+    # troca de senha do Django com autenticação por sessão e modelo do projeto
 
     template_name = "accounts/password_change_form.html"
     success_url = reverse_lazy("accounts:password_change_done")
@@ -70,7 +70,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
 class PasswordChangeDoneView(
     LoginRequiredMixin, auth_views.PasswordChangeDoneView
 ):
-    """Keep the completion page behind authentication as well."""
+    # exige autenticação também para acessar a página de confirmação.
 
     template_name = "accounts/password_change_done.html"
 
@@ -80,7 +80,7 @@ class PasswordResetDoneView(auth_views.PasswordResetDoneView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Development hint, shown only while e-mails go to the terminal.
+        # Aviso de desenvolvimento; os e-mails são exibidos no terminal.
         context["email_to_console"] = settings.EMAIL_BACKEND.endswith(
             "console.EmailBackend"
         )

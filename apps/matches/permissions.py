@@ -1,11 +1,10 @@
-"""Access rules for the match pages of the back-office panel."""
 
 from functools import cached_property
 
 from django.shortcuts import get_object_or_404
 
 from apps.accounts.decorators import (
-    AdminRequiredMixin,  # noqa: F401 (re-exported for the match views)
+    AdminRequiredMixin,  # noqa: F401 (reexportado para as views de partidas)
     MesarioOuAdminRequiredMixin,
     is_mesario_ou_admin,
 )
@@ -14,12 +13,12 @@ from .models import Match
 
 
 def can_manage_matches(user):
-    """Scheduling fixtures is reserved to administrators."""
+    # so administradores podem agendar partidas.
     return user.is_authenticated and user.is_admin
 
 
 def can_officiate(user, match):
-    """Administrators, or table officials assigned to this match."""
+    # permite o acesso a administradores e aos mesários desta partida.
     if not is_mesario_ou_admin(user):
         return False
     if user.is_admin:
@@ -28,7 +27,7 @@ def can_officiate(user, match):
 
 
 class MatchOfficialRequiredMixin(MesarioOuAdminRequiredMixin):
-    """Loads ``self.match`` from the URL and checks the user may run it."""
+    # busca ``self.match`` pela URL e verifica se o usuário pode operá-la.
 
     match_url_kwarg = "pk"
 

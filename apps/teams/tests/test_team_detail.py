@@ -45,7 +45,8 @@ class TeamDetailTests(MatchPagesTestCase):
                 "losses": 0,
                 "goals_for": 5,
                 "goals_against": 3,
-                "form": ["D", "W"],  # most recent first
+                # Do resultado mais recente para o mais antigo.
+                "form": ["D", "W"],
             },
         )
         self.assertEqual(list(response.context["upcoming"]), [self.match])

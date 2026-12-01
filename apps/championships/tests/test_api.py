@@ -30,8 +30,7 @@ class ReadOnlyDomainApiTests(TestCase):
         )
 
     def test_teams_championships_and_standings_are_read_only(self):
-        # Anonymous writes stop at authentication (401); a logged-in user
-        # proves the endpoints accept no writes at all (405).
+
         user = get_user_model().objects.create_user(
             username="api-reader", password="x-unused-123"
         )

@@ -50,5 +50,5 @@ class UserAdminTests(TestCase):
         self.assertEqual(response.status_code, 302)
         user = User.objects.get(username="novo_admin")
         self.assertEqual(user.role, User.Role.ADMIN)
-        # Administrators get access to the Django admin automatically.
+        # Administradores recebem acesso ao admin do Django automaticamente.
         self.assertTrue(user.is_staff)

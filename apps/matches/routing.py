@@ -1,4 +1,4 @@
-"""WebSocket routes for the live match feed."""
+"""Rotas WebSocket para acompanhar partidas ao vivo."""
 
 from django.urls import path
 

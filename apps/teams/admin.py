@@ -1,4 +1,4 @@
-"""Django admin configuration for the teams app."""
+"""Configuração do admin do Django para o app de times."""
 
 from django.contrib import admin
 from django.utils.html import format_html
@@ -11,7 +11,7 @@ PREVIEW_FORM_SIZE = 120
 
 
 def image_preview(image, size):
-    """Render an uploaded image as a thumbnail, or a dash when empty."""
+    """Exibe a imagem em miniatura ou um traço se ela não existir."""
     if not image:
         return "—"
     return format_html(
@@ -68,7 +68,7 @@ class TeamAdmin(admin.ModelAdmin):
     list_display_links = ("crest_thumbnail", "name")
     list_filter = ("is_active", "city")
     search_fields = ("name", "short_name", "city__name")
-    # Stadium.__str__ also reads its city.
+    # O método __str__ do estádio também acessa a cidade.
     list_select_related = ("city", "home_stadium__city")
     autocomplete_fields = ("city", "home_stadium")
     prepopulated_fields = {"slug": ("name",)}

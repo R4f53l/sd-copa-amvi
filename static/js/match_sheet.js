@@ -1,6 +1,6 @@
-// Match sheet: narrow each player list to the selected team.
-// Players of the event's team are offered for most roles; "opponent"
-// roles (e.g. the goalkeeper facing a penalty) list the other team.
+// Súmula: filtre cada lista de jogadores pelo time selecionado.
+// Na maioria das funções, aparecem jogadores do time da ocorrência; funções
+// do adversário (como o goleiro que enfrenta um pênalti) mostram o outro time.
 (function () {
   const form = document.getElementById("event-form");
   if (!form) return;

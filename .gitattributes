@@ -1,4 +1,4 @@
-# Same line endings on every OS (the server runs Linux).
+# Mantém as mesmas quebras de linha em todos os sistemas (o servidor usa Linux).
 * text=auto eol=lf
 
 *.mo binary

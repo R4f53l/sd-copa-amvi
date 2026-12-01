@@ -1,4 +1,3 @@
-"""Public, read-only API for matches, events and player statistics."""
 
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
@@ -65,7 +64,7 @@ class MatchEventListViewSet(generics.ListAPIView):
 
 
 class PlayerStatisticsView(APIView):
-    """Combined scorer, assist and discipline rankings for an edition."""
+    # reúne os rankings de gols, assistências e cartões de uma edição.X
 
     @extend_schema(
         parameters=[

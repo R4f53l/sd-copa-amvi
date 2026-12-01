@@ -1,17 +1,17 @@
-// Live regions: refresh parts of a page without reloading it.
+// Áreas ao vivo: atualizam partes da página sem recarregá-la.
 //
-// Markup:
+// Estrutura HTML:
 //   <div data-live-url="/matches/<id>/live/" data-live-interval="10"
-//        data-live-ws="/ws/matches/<id>/">            (WebSocket optional)
-//   ... <div data-live-region="score">...</div> (anywhere on the page)
+//        data-live-ws="/ws/matches/<id>/">            (WebSocket opcional)
+//   ... <div data-live-region="score">...</div> (em qualquer ponto da página)
 //
-// The endpoint answers JSON: {version, interval, regions: {name: html}}.
-// "interval" (seconds) comes from the server, so the page speeds up when
-// a match goes live and stops once it is finished (interval 0).
+// O endpoint responde com JSON: {version, interval, regions: {name: html}}.
+// O servidor define "interval" em segundos: a página atualiza mais rápido
+// quando a partida começa e para quando ela termina (intervalo 0).
 //
-// When the WebSocket is available, any message triggers an immediate
-// refresh; polling keeps running as a safety net. Without it (e.g. no
-// consumer deployed), the page simply keeps polling.
+// Se o WebSocket estiver disponível, qualquer mensagem dispara uma atualização
+// imediata. A consulta periódica continua como garantia; sem WebSocket
+// (por exemplo, se o consumer não estiver publicado), a página só consulta o endpoint.
 (function () {
   "use strict";
 
@@ -35,8 +35,8 @@
       if (ms > 0) timer = setTimeout(refresh, ms);
     }
 
-    // Do not replace a region the user is interacting with (focused field,
-    // open cancel form): try again on the next tick.
+    // Não substitua uma área com a qual a pessoa esteja interagindo (campo
+    // em foco ou formulário de cancelamento aberto); tente no próximo ciclo.
     function isBusy(region) {
       return (
         region.contains(document.activeElement) ||

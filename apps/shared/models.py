@@ -1,9 +1,9 @@
 """
-Abstract building blocks shared by the bounded contexts.
+Blocos abstratos compartilhados pelos contextos delimitados.
 
-This package is intentionally *not* a Django app (it is not listed in
-INSTALLED_APPS and owns no tables). It only holds abstract models, so no
-domain logic can accumulate here.
+Este pacote propositalmente *não* é um app Django (não está em
+INSTALLED_APPS e não possui tabelas). Ele contém apenas modelos abstratos,
+para que as regras de negócio não se acumulem aqui.
 """
 
 import uuid

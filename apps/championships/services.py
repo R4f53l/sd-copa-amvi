@@ -1,4 +1,4 @@
-"""Domain operations for championship standings and player discipline."""
+"""Regras de negócio da classificação e das punições dos jogadores."""
 
 from collections import defaultdict
 from functools import cmp_to_key
@@ -12,7 +12,7 @@ from .models import Championship, ChampionshipTeam, PlayerRegistration
 
 
 def _head_to_head_stats(entries):
-    """Return mini-table points, goal difference and goals for."""
+    """Retorna pontos, saldo e gols pró no confronto direto entre os times."""
     ids = {entry.pk for entry in entries}
     values = defaultdict(lambda: {"points": 0, "gd": 0, "gf": 0})
     matches = Match.objects.filter(
@@ -43,12 +43,6 @@ def _head_to_head_stats(entries):
 
 @transaction.atomic
 def recompute_standings(championship):
-    """Rebuild played, results, cards, points and rank for each group.
-
-    Equal-points teams are ordered by head-to-head points, goal difference,
-    goals scored, fair-play cards and team name. Rank is reset to null for
-    withdrawn teams and then stored within each group.
-    """
     if not isinstance(championship, Championship):
         championship = Championship.objects.get(pk=championship)
     entries = list(
@@ -180,10 +174,8 @@ def recompute_standings(championship):
 
 
 def update_suspensions(championship):
-    """Mark active registrations suspended once card threshold is reached.
-
-    This is a conservative cumulative threshold rule; administrators can
-    release a suspension by changing registration status after serving it.
+    """Ativa a suspensão por cartão quando o número de cartões é atingido.
+    Um adm pode remover a suspensão de um jogador.
     """
     if not isinstance(championship, Championship):
         championship = Championship.objects.get(pk=championship)

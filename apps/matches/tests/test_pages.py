@@ -25,7 +25,7 @@ def aware(*args):
 
 
 class MatchPagesTestCase(TestCase):
-    """Small, explicit fixture: one championship, two teams, one match."""
+
 
     @classmethod
     def setUpTestData(cls):
@@ -86,14 +86,10 @@ class MatchPagesTestCase(TestCase):
     def login(self, user):
         self.client.force_login(user)
 
-    # helpers -------------------------------------------------------------
+    # funções auxiliares --------------------------------------------------
 
     def lineup_post_data(self, team, starters=11, subs=3, captain=1, **over):
-        """
-        Formset payload: the first ``starters`` players start, the next
-        ``subs`` are substitutes, the rest are not listed.
-        ``over`` maps a form index to field overrides.
-        """
+
         candidates = list(services.lineup_candidates(self.match, team))
         data = {
             "form-TOTAL_FORMS": str(len(candidates)),
@@ -323,7 +319,8 @@ class LineupTests(MatchPagesTestCase):
         PlayerRegistration.objects.filter(pk=listed.pk).update(
             status=PlayerRegistration.Status.SUSPENDED
         )
-        # Still shown (so it can be removed), but cannot stay listed.
+        # Continua visível para permitir a remoção, mas não pode ficar
+        # na escalação.
         data = self.lineup_post_data(self.home)
         formset = self.errors_for(data)
         self.assertTrue(any("role" in form.errors for form in formset.forms))
@@ -425,7 +422,7 @@ class MatchEventTests(MatchPagesTestCase):
         self.assertEqual(event.cancel_reason, "Impedimento")
         self.assertEqual(self.refresh(), (0, 0))
 
-        # A second cancellation is refused.
+        # Uma segunda tentativa de cancelamento é recusada.
         self.client.post(cancel_url, {"reason": "De novo"})
         event.refresh_from_db()
         self.assertEqual(event.cancel_reason, "Impedimento")
@@ -563,8 +560,8 @@ class MatchEventTests(MatchPagesTestCase):
             (2, 1),
         )
         self.assertEqual(self.match.winner, self.home)
-        # The regular-time score was 0–0, so this group-stage match earns
-        # one point per team even though penalties decide the match winner.
+        # O placar no tempo regulamentar foi 0–0, então cada time recebe um
+        # ponto na fase de grupos, embora os pênaltis decidam o vencedor.
         self.assertEqual((self.home.points, self.away.points), (1, 1))
 
     def test_walkover_uses_explicit_score_and_updates_standings(self):
@@ -617,11 +614,7 @@ class MatchEventTests(MatchPagesTestCase):
 
 
 class ConcurrentSheetWriteTests(MatchPagesTestCase):
-    """
-    Writes to a match sheet re-read the match under a row lock, so a request
-    holding an outdated copy (loaded before another request changed the
-    match) acts on the committed state instead of its stale data.
-    """
+
 
     def setUp(self):
         self.set_lineups()

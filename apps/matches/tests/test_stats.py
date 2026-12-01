@@ -88,7 +88,7 @@ class StatisticsTests(MatchPagesTestCase):
             (r.player.full_name, r.yellow, r.red)
             for r in stats.disciplinary_ranking(self.championship)
         ]
-        # Second yellow counts as a yellow and as a red card.
+        # O segundo amarelo conta como cartão amarelo e também como vermelho.
         self.assertEqual(
             ranking,
             [("PIC Jogador 6", 2, 1), ("PIC Jogador 5", 1, 0)],

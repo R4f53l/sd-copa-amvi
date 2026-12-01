@@ -1,4 +1,4 @@
-{% load i18n %}{# Live region "score": rendered by the sheet and by matches:live. #}
+{% load i18n %}{# Área ao vivo "score": exibida pela súmula e por matches:live. #}
 <div class="scoreboard-score">{{ match.home_score }}<span class="sep">–</span>{{ match.away_score }}</div>
 {% if match.home_penalty_score is not None %}
   <div class="meta mt-2">{% translate "Penalties" %}: {{ match.home_penalty_score }} – {{ match.away_penalty_score }}</div>

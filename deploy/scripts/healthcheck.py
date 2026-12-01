@@ -1,7 +1,7 @@
-"""Docker HEALTHCHECK: call /healthz/ on the local Daphne server.
+"""Verificação de saúde do Docker: chama /healthz/ no servidor Daphne local.
 
-Sends the first ALLOWED_HOSTS entry as Host, otherwise Django would reject
-the request (400) because 127.0.0.1 is usually not an allowed host.
+Envia o primeiro item de ALLOWED_HOSTS como Host; caso contrário, o Django
+recusaria a requisição (400), pois 127.0.0.1 geralmente não é permitido.
 """
 
 import os

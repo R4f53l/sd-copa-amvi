@@ -1,6 +1,6 @@
 #!/bin/sh
-# Nginx container command: start Nginx and reload it every 12 hours so
-# certificates renewed by the certbot service are picked up.
+# Comando do contêiner Nginx: inicia o serviço e o recarrega a cada 12 horas
+# para reconhecer os certificados renovados pelo serviço certbot.
 set -e
 
 (

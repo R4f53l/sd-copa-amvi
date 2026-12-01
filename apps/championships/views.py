@@ -121,7 +121,7 @@ class ChampionshipDetailView(DetailView):
 
 
 class FavoriteTeamView(DetailView):
-    """Set or clear the visitor's favorite team for this edition."""
+    """Define ou remove o time favorito do visitante nesta edição."""
 
     model = Championship
     http_method_names = ["post", "head", "options"]

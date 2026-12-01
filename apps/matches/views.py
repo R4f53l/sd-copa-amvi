@@ -1,4 +1,4 @@
-"""Server-rendered views (Django templates) for the matches app."""
+"""Views do app de partidas, renderizadas com templates Django."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -38,14 +38,15 @@ from .permissions import (
 from .routing import websocket_urlpatterns
 
 # ---------------------------------------------------------------------------
-# Fixtures (calendar)
+# Partidas (calendário)
 # ---------------------------------------------------------------------------
 
 
 class MatchListView(ListView):
     """
-    Public match calendar and results. The panel subclass narrows this same
-    page to the logged-in official's matches and exposes management actions.
+    Calendário público de partidas e resultados. A versão do painel limita
+    a página às partidas do mesário autenticado e mostra ações de
+    gerenciamento.
     """
 
     template_name = "matches/match_list.html"
@@ -82,8 +83,8 @@ class MatchListView(ListView):
             if championship := form.cleaned_data["championship"]:
                 queryset = queryset.filter(championship=championship)
             if city := form.cleaned_data["city"]:
-                # Where the match is played: the stadium's city, or the
-                # home team's city while no stadium has been set.
+                # Local da partida: cidade do estádio ou, se não houver,
+                # cidade do time mandante.
                 queryset = queryset.filter(
                     Q(stadium__city=city)
                     | Q(stadium__isnull=True, home_team__team__city=city)
@@ -168,7 +169,7 @@ class MatchUpdateView(MatchFormMixin, UpdateView):
 
 
 # ---------------------------------------------------------------------------
-# Lineups
+# Escalações
 # ---------------------------------------------------------------------------
 
 
@@ -215,16 +216,16 @@ class LineupView(MatchOfficialRequiredMixin, TemplateView):
 
 
 # ---------------------------------------------------------------------------
-# Match sheet (events)
+# Súmula (ocorrências)
 # ---------------------------------------------------------------------------
 
-# Seconds between refreshes of the live regions (score and timeline).
+# Segundos entre as atualizações das áreas ao vivo (placar e linha do tempo).
 LIVE_REFRESH_SECONDS = 10
 UPCOMING_REFRESH_SECONDS = 60
 
 
 def timeline_events(match):
-    """Events of the match, most recent first (what matters live)."""
+    """Ocorrências da partida, da mais recente para a mais antiga."""
     return (
         match.events.select_related(
             "event_type", "team__team", "recorded_by", "canceled_by"
@@ -242,7 +243,7 @@ def timeline_events(match):
 
 
 def live_context(request, match):
-    """Context of the regions that refresh live (score and timeline)."""
+    """Contexto das áreas atualizadas ao vivo (placar e linha do tempo)."""
     return {
         "match": match,
         "events": timeline_events(match),
@@ -253,12 +254,15 @@ def live_context(request, match):
 
 
 def websocket_enabled():
-    """True once a WebSocket consumer is routed (see routing.py)."""
+    """Informa se há um consumer WebSocket configurado em routing.py."""
     return bool(websocket_urlpatterns)
 
 
 def live_interval(match):
-    """How often the page should refresh; 0 once the sheet is closed."""
+    """Define o intervalo de atualização da página.
+
+    Usa 0 quando a súmula é encerrada.
+    """
     if services.is_locked(match):
         return 0
     if match.is_live:
@@ -267,7 +271,7 @@ def live_interval(match):
 
 
 def live_version(match, events):
-    """Changes whenever the score, status or any event changes."""
+    """Muda sempre que o placar, o status ou alguma ocorrência é alterada."""
     latest = max((e.updated_at for e in events), default=None)
     return "|".join(
         [
@@ -280,8 +284,8 @@ def live_version(match, events):
 
 class MatchLiveView(View):
     """
-    JSON snapshot of the live regions of a match page, polled by
-    ``static/js/live.js``. Public: it exposes the same data as the page.
+    Retrato em JSON das áreas ao vivo da partida, consultado por
+    ``static/js/live.js``. É público e expõe os mesmos dados da página.
     """
 
     def get(self, request, pk):
@@ -314,9 +318,9 @@ class MatchLiveView(View):
 
 class MatchSheetView(MatchOfficialRequiredMixin, TemplateView):
     """
-    Digital match sheet: timeline, lineups and the form to record a new
-    event. The event form depends on the chosen type (``?event_type=``),
-    so recording is a two-step flow that works without JavaScript.
+    Súmula digital: linha do tempo, escalações e formulário para registrar
+    ocorrências. O formulário depende do tipo escolhido (``?event_type=``),
+    por isso o registro funciona em duas etapas, mesmo sem JavaScript.
     """
 
     template_name = "matches/match_sheet.html"
@@ -433,7 +437,7 @@ class EventCancelView(MatchOfficialRequiredMixin, View):
 
 
 class MatchControlView(MatchOfficialRequiredMixin, View):
-    """Handle period changes, final whistle and administrative walkovers."""
+    """Trata mudanças de período, encerramento e vitórias por W.O."""
 
     http_method_names = ["post"]
 
@@ -472,12 +476,12 @@ class MatchControlView(MatchOfficialRequiredMixin, View):
 
 
 # ---------------------------------------------------------------------------
-# Statistics
+# Estatísticas
 # ---------------------------------------------------------------------------
 
 
 class StatisticsView(TemplateView):
-    """Public rankings: top scorers, assists and disciplinary record."""
+    """Rankings públicos de artilharia, assistências e cartões."""
 
     template_name = "matches/statistics.html"
 

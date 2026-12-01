@@ -1,9 +1,10 @@
 """
-Template builtins shared by every page (registered in ``TEMPLATES``).
+Recursos de template compartilhados por todas as páginas,
+registrados em ``TEMPLATES``.
 
-``{% icon "ball" %}`` draws a symbol from the inline sprite in
-``templates/includes/icons.svg``. Icons are decorative by default; pass
-``label`` when the icon carries meaning on its own.
+``{% icon "ball" %}`` desenha um símbolo do sprite em
+``templates/includes/icons.svg``. Os ícones são decorativos por padrão; informe
+``label`` quando o ícone tiver significado por si só.
 """
 
 from django import template

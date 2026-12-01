@@ -1,5 +1,5 @@
 """
-ASGI entrypoint: HTTP is served by Django, WebSockets by Channels.
+Ponto de entrada ASGI: o Django atende HTTP e o Channels atende WebSockets.
 """
 
 import os
@@ -8,7 +8,7 @@ from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-# Initialise Django before importing anything that touches models.
+# Inicializa o Django antes de importar qualquer coisa que acesse modelos.
 django_asgi_app = get_asgi_application()
 
 from channels.auth import AuthMiddlewareStack  # noqa: E402

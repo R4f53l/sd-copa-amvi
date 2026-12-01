@@ -23,7 +23,7 @@ def api_answer(hour, temperature=31.4, rain=20, code=2):
 
 
 class MatchForecastTests(TestCase):
-    """``match_forecast`` only needs a few attributes, so no DB rows."""
+
 
     def setUp(self):
         cache.clear()
@@ -63,7 +63,8 @@ class MatchForecastTests(TestCase):
         get_json.side_effect = ExternalServiceError("offline")
         self.assertIsNone(weather.match_forecast(self.match))
         self.assertIsNone(weather.match_forecast(self.match))
-        self.assertEqual(get_json.call_count, 1)  # failure is cached too
+        # A falha também fica em cache.
+        self.assertEqual(get_json.call_count, 1)
 
     @mock.patch("apps.matches.weather.get_json")
     def test_unexpected_answer_hides_the_forecast(self, get_json):
