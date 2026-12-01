@@ -179,36 +179,71 @@ def recompute_standings(championship):
     return entries
 
 
-def update_suspensions(championship):
-    """Mark active registrations suspended once card threshold is reached.
-
-    This is a conservative cumulative threshold rule; administrators can
-    release a suspension by changing registration status after serving it.
-    """
-    if not isinstance(championship, Championship):
-        championship = Championship.objects.get(pk=championship)
-    threshold = championship.yellow_cards_for_suspension
-    if threshold <= 0:
-        return
-    registrations = PlayerRegistration.objects.filter(
-        championship_team__championship=championship,
-        status__in=[
-            PlayerRegistration.Status.ACTIVE,
-            PlayerRegistration.Status.SUSPENDED,
-        ],
-    )
-    counts = dict(
+def _card_counts(registrations, **card_filter):
+    return dict(
         MatchEventParticipant.objects.filter(
             player_registration__in=registrations,
             event__match__status=Match.Status.FINISHED,
             event__is_canceled=False,
-            event__event_type__counts_as_yellow_card=True,
+            **card_filter,
         )
         .values("player_registration_id")
         .annotate(total=Count("pk"))
         .values_list("player_registration_id", "total")
     )
+
+
+def update_suspensions(championship):
+    """Suspend players for cards shown in finished matches.
+
+    * Every ``yellow_cards_for_suspension`` yellow cards (3, 6, 9... with a
+      threshold of 3) cause one suspension.
+    * Every red card (including a second yellow) causes one suspension.
+
+    The ``*_suspensions_applied`` counters remember suspensions already
+    given, so the rule is idempotent: recomputing after an administrator
+    releases a player (status back to active) does not suspend them again
+    for the same cards. Releasing remains an administrative action.
+    """
+    if not isinstance(championship, Championship):
+        championship = Championship.objects.get(pk=championship)
+    threshold = championship.yellow_cards_for_suspension
+    registrations = list(
+        PlayerRegistration.objects.filter(
+            championship_team__championship=championship,
+            status__in=[
+                PlayerRegistration.Status.ACTIVE,
+                PlayerRegistration.Status.SUSPENDED,
+            ],
+        )
+    )
+    yellows = _card_counts(
+        registrations, event__event_type__counts_as_yellow_card=True
+    )
+    reds = _card_counts(
+        registrations, event__event_type__counts_as_red_card=True
+    )
     for registration in registrations:
-        if counts.get(registration.pk, 0) >= threshold:
-            registration.status = PlayerRegistration.Status.SUSPENDED
-            registration.save(update_fields=["status", "updated_at"])
+        due_yellow = (
+            yellows.get(registration.pk, 0) // threshold if threshold else 0
+        )
+        due_red = reds.get(registration.pk, 0)
+        new_yellow = due_yellow > registration.yellow_suspensions_applied
+        new_red = due_red > registration.red_suspensions_applied
+        if not (new_yellow or new_red):
+            continue
+        registration.yellow_suspensions_applied = max(
+            due_yellow, registration.yellow_suspensions_applied
+        )
+        registration.red_suspensions_applied = max(
+            due_red, registration.red_suspensions_applied
+        )
+        registration.status = PlayerRegistration.Status.SUSPENDED
+        registration.save(
+            update_fields=[
+                "status",
+                "yellow_suspensions_applied",
+                "red_suspensions_applied",
+                "updated_at",
+            ]
+        )

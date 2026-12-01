@@ -207,6 +207,15 @@ class PlayerRegistration(TimeStampedModel):
     )
     registered_on = models.DateField(_("registered on"))
     released_on = models.DateField(_("released on"), null=True, blank=True)
+    # How many automatic suspensions were already applied. They make the
+    # suspension rule idempotent: after an administrator releases a player,
+    # recomputing does not suspend them again for the same cards.
+    yellow_suspensions_applied = models.PositiveSmallIntegerField(
+        _("suspensions for yellow cards"), default=0, editable=False
+    )
+    red_suspensions_applied = models.PositiveSmallIntegerField(
+        _("suspensions for red cards"), default=0, editable=False
+    )
 
     class Meta:
         verbose_name = _("player registration")

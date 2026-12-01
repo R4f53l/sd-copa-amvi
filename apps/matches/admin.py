@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from . import services
 from .models import (
     EventRole,
     EventType,
@@ -72,6 +73,33 @@ class MatchAdmin(admin.ModelAdmin):
     )
     filter_horizontal = ("table_officials",)
     inlines = [LineupInline, MatchEventInline]
+
+    def save_model(self, request, obj, form, change):
+        # Remember the status before saving to refresh standings afterwards.
+        obj._previous_status = (
+            Match.objects.filter(pk=obj.pk)
+            .values_list("status", flat=True)
+            .first()
+            if change
+            else None
+        )
+        super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        match = form.instance
+        events_changed = any(
+            formset.model is MatchEvent and formset.has_changed()
+            for formset in formsets
+        )
+        # Events edited here: rebuild the score from them. A score typed by
+        # hand (e.g. a result entered after the match) is kept otherwise.
+        if events_changed and not match.is_walkover:
+            services.recompute_score(match)
+        services.refresh_after_edit(
+            match, getattr(match, "_previous_status", None)
+        )
+
     fieldsets = (
         (
             None,

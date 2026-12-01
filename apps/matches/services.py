@@ -140,6 +140,11 @@ def save_lineup(match, team, entries):
         raise ValidationError(
             _("Only active players registered for this team may be listed.")
         )
+    captains = [entry for entry in entries if entry["is_captain"]]
+    if len(captains) != 1 or captains[0]["role"] != Lineup.Role.STARTER:
+        raise ValidationError(
+            _("The lineup needs exactly one captain, chosen among starters.")
+        )
     match.lineups.filter(team=team).delete()
     Lineup.objects.bulk_create(
         Lineup(
@@ -361,6 +366,17 @@ def finish_match(
                     "A penalty shoot-out must have a winner before finishing."
                 )
             )
+        if (
+            match.stage != Match.Stage.GROUP
+            and match.status != Match.Status.PENALTIES
+            and match.home_score == match.away_score
+        ):
+            raise ValidationError(
+                _(
+                    "A knockout match needs a winner: go to extra time or to "
+                    "the penalty shoot-out."
+                )
+            )
         match.status = Match.Status.FINISHED
         match.finished_at = timezone.now()
         match.save(update_fields=["status", "finished_at", "updated_at"])
@@ -414,3 +430,16 @@ def recompute_score(match, *, notify=True):
     )
     if notify:
         _broadcast_on_commit(match.pk)
+
+
+def refresh_after_edit(match, previous_status):
+    """Keep standings right after a match is edited directly.
+
+    Used by the match edit page and the Django admin, e.g. when an
+    administrator corrects a finished result or reopens a match.
+    """
+    from apps.championships.services import recompute_standings
+
+    if Match.Status.FINISHED in (previous_status, match.status):
+        recompute_standings(match.championship)
+    _broadcast_on_commit(match.pk)

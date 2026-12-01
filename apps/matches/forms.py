@@ -263,8 +263,13 @@ class BaseLineupFormSet(forms.BaseFormSet):
                 },
             )
 
-        if sum(1 for _reg, data in listed if data["is_captain"]) > 1:
+        captains = [data for _reg, data in listed if data["is_captain"]]
+        if not captains:
+            raise ValidationError(_("Choose the team captain."))
+        if len(captains) > 1:
             raise ValidationError(_("Choose only one captain."))
+        if captains[0]["role"] != Lineup.Role.STARTER:
+            raise ValidationError(_("The captain must be a starter."))
 
         numbers = [
             data["shirt_number"]

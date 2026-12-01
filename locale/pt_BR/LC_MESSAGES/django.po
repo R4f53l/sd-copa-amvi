@@ -1896,3 +1896,31 @@ msgstr "Time inválido para este campeonato."
 #: apps/championships/templates/championships/championship_detail.html
 msgid "No group assigned"
 msgstr "Sem grupo definido"
+
+#: apps/championships/models.py
+msgid "suspensions for yellow cards"
+msgstr "suspensões por cartão amarelo"
+
+#: apps/championships/models.py
+msgid "suspensions for red cards"
+msgstr "suspensões por cartão vermelho"
+
+#: apps/matches/services.py
+msgid ""
+"A knockout match needs a winner: go to extra time or to the penalty "
+"shoot-out."
+msgstr ""
+"Jogo eliminatório precisa de um vencedor: vá para a prorrogação ou para a "
+"disputa de pênaltis."
+
+#: apps/matches/forms.py
+msgid "Choose the team captain."
+msgstr "Escolha o capitão do time."
+
+#: apps/matches/forms.py
+msgid "The captain must be a starter."
+msgstr "O capitão precisa ser titular."
+
+#: apps/matches/services.py
+msgid "The lineup needs exactly one captain, chosen among starters."
+msgstr "A escalação precisa de exatamente um capitão, escolhido entre os titulares."

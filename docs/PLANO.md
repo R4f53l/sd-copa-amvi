@@ -161,7 +161,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 - [ ] E-mail SMTP real (Amazon SES, Brevo ou Gmail) — basta preencher `EMAIL_URL` no `.env` do servidor (exemplos de Brevo e Gmail em `.env.production.example`); falta criar a conta
 
 **Dev 2**
-- [x] Suspensões por acúmulo de cartões (aplicadas ao recalcular classificação de jogos encerrados; liberação após cumprir suspensão ainda é administrativa)
+- [x] Suspensões por acúmulo de cartões (aplicadas ao recalcular classificação de jogos encerrados; liberação após cumprir suspensão ainda é administrativa). Corrigido em 30/11: contadores `yellow_suspensions_applied`/`red_suspensions_applied` evitam suspender de novo quem já foi liberado; cada cartão vermelho também gera uma suspensão
 - [x] Bloqueio de jogadores suspensos na escalação
 - [x] Visualização dos jogos do mata-mata na página do campeonato
 
@@ -202,7 +202,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 - [x] Time favorito salvo na sessão e destacado na tabela (inclui visitantes anônimos)
 
 **Dev 3**
-- [x] Casos de borda: prorrogação, pênaltis, W.O. e evento cancelado durante o jogo (implementados/cobertos em testes em 30/11).
+- [x] Casos de borda: prorrogação, pênaltis, W.O. e evento cancelado durante o jogo (implementados/cobertos em testes em 30/11). Complemento em 30/11: jogo de mata-mata não pode ser encerrado empatado; corrigir placar no admin ou salvar um jogo encerrado na tela de edição recalcula a classificação
 
 **Dev 4**
 - [x] Ajustes para celular e responsividade (feito em 24/11): páginas públicas conferidas em 390 px de largura

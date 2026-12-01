@@ -159,7 +159,11 @@ class MatchUpdateView(MatchFormMixin, UpdateView):
         return Match.objects.select_related("championship")
 
     def form_valid(self, form):
+        previous_status = Match.objects.values_list(
+            "status", flat=True
+        ).get(pk=self.object.pk)
         response = super().form_valid(form)
+        services.refresh_after_edit(self.object, previous_status)
         messages.success(
             self.request,
             _("Match %(match)s updated.") % {"match": self.object},
