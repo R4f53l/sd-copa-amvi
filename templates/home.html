@@ -57,17 +57,23 @@
     <div class="card"><div class="card-body pb-2">
       <table class="mini-table">
         <thead><tr><th>#</th><th>{% translate "team" as label %}{{ label|capfirst }}</th><th title="{% translate 'played' %}">J</th><th>SG</th><th title="{% translate 'points' %}">PTS</th></tr></thead>
-        <tbody>
-          {% for entry in standings %}
-            <tr>
-              <td class="pos">{{ entry.rank|default:forloop.counter }}</td>
-              <td class="team"><a href="{% url 'teams:team_detail' entry.team.pk %}">{% team_badge entry.team size="1.75rem" %}<span>{{ entry.team.name }}</span>{% if entry.group %}<span class="grp">{{ entry.group }}</span>{% endif %}</a></td>
-              <td>{{ entry.played }}</td>
-              <td>{{ entry.goal_difference }}</td>
-              <td class="pts">{{ entry.points }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
+        {% regroup standings by group as standing_groups %}
+        {% for group in standing_groups %}
+          <tbody>
+            {% if group.grouper and standing_groups|length > 1 %}
+              <tr class="grp-row"><td colspan="5"><span class="group-badge sm">{{ group.grouper }}</span>{% translate "group" as label %}{{ label|capfirst }} {{ group.grouper }}</td></tr>
+            {% endif %}
+            {% for entry in group.list %}
+              <tr{% if forloop.first %} class="is-leader"{% endif %}>
+                <td class="pos">{{ entry.rank|default:forloop.counter }}</td>
+                <td class="team"><a href="{% url 'teams:team_detail' entry.team.pk %}">{% team_badge entry.team size="1.75rem" %}<span>{{ entry.team.name }}</span></a></td>
+                <td>{{ entry.played }}</td>
+                <td>{{ entry.goal_difference }}</td>
+                <td class="pts">{{ entry.points }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
       </table>
     </div></div>
   </section>

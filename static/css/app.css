@@ -1115,7 +1115,6 @@ h1, .h1, .h2, .h3 { font-weight: 700; line-height: 1.12; }
 .mini-table td.team a { display: flex; max-width: 100%; align-items: center; gap: .55rem; color: var(--ink); font-weight: 600; min-width: 0; }
 .mini-table td.team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-table td.pos { width: 2rem; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink-3); }
-.mini-table tr:first-child td.pos { color: var(--gold); }
 .mini-table td.pts { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
 .mini-table .grp { flex: none; font-size: .7rem; font-weight: 650; color: var(--ink-3); background: var(--mist); border-radius: 6px; padding: .1rem .4rem; }
 
@@ -1352,3 +1351,33 @@ input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
 .walkover summary:hover { color: var(--ink); }
 .walkover[open] summary { color: #9b1c25; }
 .walkover .form-control { max-width: 9rem; }
+
+/* --- Home standings split by group --------------------------------------- */
+
+.mini-table tr.grp-row td {
+  padding: .9rem .4rem .45rem;
+  text-align: left;
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+  color: var(--ink-2);
+}
+.mini-table tbody:first-of-type tr.grp-row td { border-top: 0; padding-top: .2rem; }
+.mini-table tr.grp-row + tr td { border-top-color: var(--line); }
+.group-badge.sm { width: 1.4rem; height: 1.4rem; border-radius: 7px; font-size: .9rem; margin-right: .5rem; vertical-align: -.15em; }
+.mini-table tr.is-leader td.pos { color: var(--gold); }
+
+/* --- Standings on phones: position, team, PTS, J, SG and actions ---------- */
+
+@media (max-width: 575.98px) {
+  .standings { min-width: 0; }
+  .standings th { width: 2.4rem; }
+  .standings th.pos-cell { width: 2.2rem; }
+  .standings th:last-child { width: 5.75rem; }
+  .standings th:nth-child(5), .standings td:nth-child(5),
+  .standings th:nth-child(6), .standings td:nth-child(6),
+  .standings th:nth-child(7), .standings td:nth-child(7) { display: none; }
+  .standings td:nth-child(2) .small { display: none; }
+  .standings td:nth-child(2) a { font-size: .9rem; }
+  .standings > :not(caption) > * > * { padding-inline: .35rem; }
+}

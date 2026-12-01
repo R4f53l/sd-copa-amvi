@@ -1775,6 +1775,10 @@ msgstr "Se você não solicitou, ignore este e-mail."
 msgid "[Copa AMVI] Password reset"
 msgstr "[Copa AMVI] Redefinição de senha"
 
+#: apps/matches/models.py
+msgid "Group-stage matches must be between teams in the same group."
+msgstr "Na fase de grupos, os times da partida devem ser do mesmo grupo."
+
 #: templates/registration/login.html
 msgid "Forgot your password?"
 msgstr "Esqueceu a senha?"
@@ -1888,3 +1892,7 @@ msgstr "Só jogadores com inscrição ativa neste time podem ser relacionados."
 #: apps/championships/views.py
 msgid "Invalid team for this championship."
 msgstr "Time inválido para este campeonato."
+
+#: apps/championships/templates/championships/championship_detail.html
+msgid "No group assigned"
+msgstr "Sem grupo definido"

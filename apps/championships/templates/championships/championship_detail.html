@@ -45,13 +45,16 @@
   <span class="small text-body-secondary">{{ team_entries|length }} {% translate "teams" %}</span>
 </div>
 
-{% regroup team_entries by group as groups %}
-{% for group in groups %}
+{% for group in team_groups %}
   <section class="card group-card">
-    {% if group.grouper %}
+    {% if group.name or team_groups|length > 1 %}
       <div class="card-header py-3">
-        <span class="d-flex align-items-center gap-2 fw-semibold"><span class="group-badge">{{ group.grouper }}</span>{% translate "group" as label %}{{ label|capfirst }} {{ group.grouper }}</span>
-        <span class="small text-body-secondary">{{ group.list|length }} {% translate "teams" %}</span>
+        {% if group.name %}
+          <span class="d-flex align-items-center gap-2 fw-semibold"><span class="group-badge">{{ group.name }}</span>{% translate "group" as label %}{{ label|capfirst }} {{ group.name }}</span>
+        {% else %}
+          <span class="fw-semibold">{% translate "No group assigned" %}</span>
+        {% endif %}
+        <span class="small text-body-secondary">{{ group.entries|length }} {% translate "teams" %}</span>
       </div>
     {% endif %}
     <div class="table-responsive">
@@ -73,7 +76,7 @@
           </tr>
         </thead>
         <tbody>
-          {% for entry in group.list %}
+          {% for entry in group.entries %}
             <tr{% if entry.is_withdrawn %} class="opacity-50"{% endif %}{% if entry.is_favorite %} style="background-color: #fff8db"{% endif %}>
               <td class="pos-cell"><span class="pos-num">{{ entry.rank|default:forloop.counter }}</span></td>
               <td>
@@ -105,7 +108,7 @@
                       <button class="btn btn-sm btn-outline-warning btn-icon" type="submit" name="entry_id" value="{{ entry.pk }}" aria-pressed="false" aria-label="{{ entry.team.name }}">{% icon "star" %}</button>
                     {% endif %}
                   </form>
-                  <a class="btn btn-sm btn-outline-primary" href="{% url 'championships:roster' championship.pk entry.pk %}">{% icon "player" %}<span class="d-none d-sm-inline">{% translate "Players" %}</span></a>
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'championships:roster' championship.pk entry.pk %}" aria-label="{% translate 'Players' %} · {{ entry.team.name }}">{% icon "player" %}<span class="d-none d-sm-inline">{% translate "Players" %}</span></a>
                 </div>
               </td>
             </tr>
