@@ -1812,3 +1812,79 @@ msgstr "E"
 msgctxt "match result"
 msgid "L"
 msgstr "D"
+
+#: apps/matches/services.py
+msgid "A walkover can only be recorded before the match starts."
+msgstr "O W.O. só pode ser registrado antes de o jogo começar."
+
+#: apps/matches/services.py
+msgid "A walkover cannot include recorded match events."
+msgstr "Um W.O. não pode ter lances registrados na súmula."
+
+#: apps/matches/services.py
+msgid "A walkover needs an explicit, non-draw score."
+msgstr "O W.O. precisa de um placar definido, sem empate."
+
+#: apps/matches/views.py
+msgid "Enter a valid walkover score."
+msgstr "Informe um placar de W.O. válido."
+
+#: apps/matches/views.py
+msgid "Match finished and standings updated."
+msgstr "Jogo encerrado e classificação atualizada."
+
+#: apps/matches/views.py
+msgid "Match period updated."
+msgstr "Período do jogo atualizado."
+
+#: apps/matches/services.py
+msgid "The match cannot be finished yet."
+msgstr "O jogo ainda não pode ser encerrado."
+
+#: apps/matches/services.py
+msgid "This match is already closed."
+msgstr "Este jogo já está encerrado."
+
+#: apps/matches/services.py
+msgid "This period transition is not allowed."
+msgstr "Essa mudança de período não é permitida."
+
+#: apps/matches/services.py
+msgid "This role is not allowed for this event."
+msgstr "Esse papel não é permitido para este tipo de lance."
+
+#: apps/matches/views.py
+msgid "Unknown match action."
+msgstr "Ação desconhecida."
+
+#: apps/matches/views.py
+msgid "Walkover recorded and standings updated."
+msgstr "W.O. registrado e classificação atualizada."
+
+#: apps/matches/services.py
+msgid "Walkover scores must be between 0 and 99."
+msgstr "O placar do W.O. deve ficar entre 0 e 99."
+
+#: apps/matches/templates/matches/match_sheet.html
+msgid "Finish match"
+msgstr "Encerrar jogo"
+
+#: apps/matches/templates/matches/match_sheet.html
+msgid "Match control"
+msgstr "Controle da partida"
+
+#: apps/matches/templates/matches/match_sheet.html
+msgid "Record walkover"
+msgstr "Registrar W.O."
+
+#: apps/matches/services.py
+msgid "A penalty shoot-out must have a winner before finishing."
+msgstr "A disputa de pênaltis precisa ter um vencedor antes de encerrar."
+
+#: apps/matches/services.py
+msgid "Only active players registered for this team may be listed."
+msgstr "Só jogadores com inscrição ativa neste time podem ser relacionados."
+
+#: apps/championships/views.py
+msgid "Invalid team for this championship."
+msgstr "Time inválido para este campeonato."

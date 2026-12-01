@@ -47,6 +47,7 @@ class MatchEventParticipantInline(admin.TabularInline):
 
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
+    readonly_fields = ("status",)
     list_display = (
         "__str__",
         "championship",

@@ -54,6 +54,49 @@
   <div class="alert alert-warning">{% icon "lock" %}<div>{% translate "The match sheet is closed for finished or canceled matches." %}</div></div>
 {% endif %}
 
+{% if can_officiate and not locked %}
+  <section class="card match-control mb-4" aria-labelledby="control-title">
+    <div class="card-body">
+      <div class="match-control-row">
+        <div class="card-title-row mb-0">
+          <span class="icon-tile">{% icon "whistle" "icon-lg" %}</span>
+          <div>
+            <h2 class="h5" id="control-title">{% translate "Match control" %}</h2>
+            <div class="small text-body-secondary">{% include "matches/_status.html" %}</div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for target, label in period_actions %}
+            <form method="post" action="{% url 'matches:control' match.pk %}">
+              {% csrf_token %}
+              {% if target == "FINISHED" %}
+                <button class="btn btn-primary" name="action" value="finish">{% icon "whistle" %}{% translate "Finish match" %}</button>
+              {% else %}
+                <input type="hidden" name="action" value="advance">
+                <button class="btn btn-outline-primary" name="target" value="{{ target }}">
+                  {% if target == "HALF_TIME" %}{% icon "halftime" %}{% elif target == "PENALTIES" %}{% icon "goal" %}{% else %}{% icon "kickoff" %}{% endif %}{{ label }}
+                </button>
+              {% endif %}
+            </form>
+          {% endfor %}
+        </div>
+      </div>
+      {% if match.status == "SCHEDULED" %}
+        <details class="walkover mt-3">
+          <summary>{% icon "ban" %}{% translate "Record walkover" %}</summary>
+          <form method="post" action="{% url 'matches:control' match.pk %}" class="row g-2 align-items-end mt-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="walkover">
+            <div class="col-6 col-sm-auto">{% include "includes/field.html" with field=walkover_form.home_score %}</div>
+            <div class="col-6 col-sm-auto">{% include "includes/field.html" with field=walkover_form.away_score %}</div>
+            <div class="col-12 col-sm-auto mb-3"><button class="btn btn-danger">{% icon "check" %}{% translate "Record walkover" %}</button></div>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
 <div class="row g-4">
   {# --- Record an event + lineups --------------------------------------- #}
   {% if can_officiate and not locked %}

@@ -1333,3 +1333,22 @@ input[type="color"].form-control { height: 2.75rem; padding: .3rem; }
 .team-hero {
   background: linear-gradient(115deg, color-mix(in srgb, var(--team-color, var(--pitch-600)) 9%, var(--paper)) 0%, var(--paper) 55%);
 }
+
+/* --- Match control (period, final whistle, walkover) --------------------- */
+
+.match-control-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.match-control .status-pill { margin-top: .2rem; }
+.walkover summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.walkover summary::-webkit-details-marker { display: none; }
+.walkover summary:hover { color: var(--ink); }
+.walkover[open] summary { color: #9b1c25; }
+.walkover .form-control { max-width: 9rem; }

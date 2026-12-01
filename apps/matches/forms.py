@@ -104,7 +104,6 @@ class MatchForm(BootstrapFormMixin, forms.ModelForm):
             "stage",
             "round_number",
             "scheduled_at",
-            "status",
             "referee_name",
             "streaming_url",
             "table_officials",
@@ -144,12 +143,6 @@ class MatchForm(BootstrapFormMixin, forms.ModelForm):
             .order_by("first_name", "username")
         )
         self.fields["scheduled_at"].input_formats = [DATETIME_LOCAL_FORMAT]
-
-        # New fixtures always start as scheduled. (UUID primary keys are
-        # set on instantiation, so ``pk`` cannot tell new objects apart.)
-        if self.instance._state.adding:
-            del self.fields["status"]
-
 
 # ---------------------------------------------------------------------------
 # Lineup (one form per eligible player)
@@ -429,3 +422,14 @@ class MatchEventForm(BootstrapFormMixin, forms.Form):
 
 class CancelEventForm(BootstrapFormMixin, forms.Form):
     reason = forms.CharField(label=_("cancellation reason"), max_length=255)
+
+
+class WalkoverForm(BootstrapFormMixin, forms.Form):
+    """Administrative score assigned according to the competition rules."""
+
+    home_score = forms.IntegerField(
+        label=_("home score"), min_value=0, max_value=99
+    )
+    away_score = forms.IntegerField(
+        label=_("away score"), min_value=0, max_value=99
+    )

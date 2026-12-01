@@ -146,9 +146,9 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 
 **Dev 3**
 - [x] Registrar e cancelar eventos em transação, validar a presença do jogador na súmula e recalcular o placar. Há testes de registro, cancelamento e disputa de pênaltis.
-- [ ] Validar no serviço os papéis permitidos e obrigatórios de cada tipo de evento. Hoje o formulário escolhe os papéis enviados ao serviço.
-- [ ] Avançar o período do jogo e testar as transições.
-- [ ] Encerrar o jogo, consolidar a súmula e chamar `recompute_standings()` para atualizar classificação, cartões e suspensões. Cobrir o fluxo completo com testes.
+- [x] Validar no serviço os papéis permitidos e obrigatórios de cada tipo de evento (feito em 30/11).
+- [x] Avançar o período do jogo e testar as transições (feito em 30/11).
+- [x] Encerrar o jogo, consolidar a súmula e chamar `recompute_standings()` para atualizar classificação, cartões e suspensões; fluxo coberto por testes (feito em 30/11).
 
 **Dev 4**
 - [x] Consultas das estatísticas: artilharia, assistências e cartões (feito em 24/11): `apps/matches/stats.py`
@@ -166,8 +166,8 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 - [x] Visualização dos jogos do mata-mata na página do campeonato
 
 **Dev 3**
-- [ ] Consumer do Channels, com um grupo por jogo
-- [ ] Enviar os eventos só depois de gravados no banco (`transaction.on_commit`)
+- [x] Consumer do Channels, com um grupo por jogo (feito em 30/11).
+- [x] Enviar as notificações só depois de gravadas no banco (`transaction.on_commit`; feito em 30/11).
 
 **Dev 4**
 - [x] JavaScript da página do jogo: placar e timeline ao vivo, com reconexão automática (feito em 24/11): `static/js/live.js` consulta `/matches/<id>/live/` (10 s ao vivo, 60 s antes do jogo, para ao encerrar). Já tenta o WebSocket `/ws/matches/<id>/` assim que existir uma rota em `routing.py`: o consumer do Dev 3 só precisa enviar qualquer mensagem quando o jogo mudar
@@ -182,7 +182,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 - [x] Endpoints DRF só de leitura para times, campeonatos e classificação
 
 **Dev 3**
-- [ ] Endpoints DRF de jogos, eventos e estatísticas, documentados no Swagger
+- [x] Endpoints DRF de jogos, eventos e estatísticas, documentados no Swagger (feito em 30/11).
 
 **Dev 4**
 - [x] Clima no estádio via Open-Meteo, usando as coordenadas de `Stadium` (feito em 24/11): previsão na hora do jogo, com cache de 30 min; se a API falhar, a previsão some sem quebrar a página
@@ -202,7 +202,7 @@ Os modelos já estão prontos. Falta registrar e customizar o admin (fieldsets e
 - [x] Time favorito salvo na sessão e destacado na tabela (inclui visitantes anônimos)
 
 **Dev 3**
-- [ ] Casos de borda: prorrogação, pênaltis, W.O. e evento cancelado durante o jogo
+- [x] Casos de borda: prorrogação, pênaltis, W.O. e evento cancelado durante o jogo (implementados/cobertos em testes em 30/11).
 
 **Dev 4**
 - [x] Ajustes para celular e responsividade (feito em 24/11): páginas públicas conferidas em 390 px de largura
