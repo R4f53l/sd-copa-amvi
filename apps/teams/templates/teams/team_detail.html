@@ -25,6 +25,18 @@
         {% endif %}
       </div>
     </div>
+    {% if campaign.form %}
+      <div class="text-lg-end">
+        <div class="eyebrow mb-2">{% translate "Recent form" %}</div>
+        <div class="form-chips">
+          {% for result in campaign.form %}
+            {% if result == "W" %}<span class="form-chip is-W" title="{% translate 'Win' context 'match result' %}">{% translate "W" context "match result" %}</span>
+            {% elif result == "D" %}<span class="form-chip is-D" title="{% translate 'Draw' context 'match result' %}">{% translate "D" context "match result" %}</span>
+            {% else %}<span class="form-chip is-L" title="{% translate 'Loss' context 'match result' %}">{% translate "L" context "match result" %}</span>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
     {% if user.is_authenticated and user.is_admin %}
       <a class="btn btn-sm btn-outline-secondary" href="{% url 'teams:team_update' team.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
     {% endif %}

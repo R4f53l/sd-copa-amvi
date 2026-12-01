@@ -4,13 +4,13 @@
 {% block title %}{% translate "Matches" %}{% endblock %}
 
 {% block content %}
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-0">{% translate "Matches" %}</h1>
+<div class="page-head">
+  <div class="title-block"><span class="icon-tile">{% icon "calendar" %}</span><div>
+    <h1>{% translate "Matches" %}</h1>
     <p class="text-body-secondary mb-0 small">
       {% if public_mode %}{% translate "Follow fixtures, results, and the championship schedule." %}{% elif can_manage %}{% translate "Schedule fixtures and run the match sheets." %}{% else %}{% translate "Matches assigned to you." %}{% endif %}
     </p>
-  </div>
+  </div></div>
   {% if can_manage %}
     <div class="dropdown">
       <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">

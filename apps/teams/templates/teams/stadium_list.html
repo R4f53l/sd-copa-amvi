@@ -6,11 +6,11 @@
 {% block content %}
 {% include "teams/_subnav.html" %}
 
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-0">{% translate "Stadiums" %}</h1>
+<div class="page-head">
+  <div class="title-block"><span class="icon-tile">{% icon "stadium" %}</span><div>
+    <h1>{% translate "Stadiums" %}</h1>
     <p class="text-body-secondary mb-0 small">{% translate "Venues where championship matches are played." %}</p>
-  </div>
+  </div></div>
   {% if can_manage %}
     <a class="btn btn-primary" href="{% url 'teams:stadium_create' %}">{% icon "plus" %}{% translate "New stadium" %}</a>
   {% endif %}

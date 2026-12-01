@@ -6,11 +6,11 @@
 {% block content %}
 {% include "teams/_subnav.html" %}
 
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-0">{% translate "Cities" %}</h1>
+<div class="page-head">
+  <div class="title-block"><span class="icon-tile">{% icon "city" %}</span><div>
+    <h1>{% translate "Cities" %}</h1>
     <p class="text-body-secondary mb-0 small">{% translate "Participating municipalities of Copa AMVI." %}</p>
-  </div>
+  </div></div>
   {% if can_manage %}
     <a class="btn btn-primary" href="{% url 'teams:city_create' %}">{% icon "plus" %}{% translate "New city" %}</a>
   {% endif %}

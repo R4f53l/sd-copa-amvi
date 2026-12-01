@@ -291,10 +291,14 @@ class TeamDetailView(DetailView):
         return context
 
 
+FORM_LENGTH = 5  # results shown as the team's recent form
+
+
 def campaign(entry, finished_matches):
     """Played/won/drawn/lost and goals of ``entry`` in finished matches."""
     record = {"played": 0, "wins": 0, "draws": 0, "losses": 0}
     goals_for = goals_against = 0
+    form = []  # "W" / "D" / "L", in the order of ``finished_matches``
     for match in finished_matches:
         is_home = match.home_team_id == entry.pk
         scored = match.home_score if is_home else match.away_score
@@ -304,9 +308,16 @@ def campaign(entry, finished_matches):
         record["played"] += 1
         if scored > conceded:
             record["wins"] += 1
+            form.append("W")
         elif scored == conceded:
             record["draws"] += 1
+            form.append("D")
         else:
             record["losses"] += 1
-    record.update(goals_for=goals_for, goals_against=goals_against)
+            form.append("L")
+    record.update(
+        goals_for=goals_for,
+        goals_against=goals_against,
+        form=form[:FORM_LENGTH],
+    )
     return record

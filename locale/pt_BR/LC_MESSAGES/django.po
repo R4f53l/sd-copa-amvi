@@ -1778,3 +1778,37 @@ msgstr "[Copa AMVI] Redefinição de senha"
 #: templates/registration/login.html
 msgid "Forgot your password?"
 msgstr "Esqueceu a senha?"
+
+#: apps/teams/templates/teams/team_detail.html
+msgid "Recent form"
+msgstr "Últimos jogos"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "Win"
+msgstr "Vitória"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "Draw"
+msgstr "Empate"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "Loss"
+msgstr "Derrota"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "W"
+msgstr "V"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "D"
+msgstr "E"
+
+#: apps/teams/templates/teams/team_detail.html
+msgctxt "match result"
+msgid "L"
+msgstr "D"

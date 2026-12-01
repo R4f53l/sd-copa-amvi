@@ -6,11 +6,11 @@
 {% block content %}
 {% include "teams/_subnav.html" %}
 
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h3 mb-0">{% translate "Players" %}</h1>
+<div class="page-head">
+  <div class="title-block"><span class="icon-tile">{% icon "player" %}</span><div>
+    <h1>{% translate "Players" %}</h1>
     <p class="text-body-secondary mb-0 small">{% translate "Athletes available to be registered in championships." %}</p>
-  </div>
+  </div></div>
   {% if can_manage %}
     <a class="btn btn-primary" href="{% url 'teams:player_create' %}">{% icon "plus" %}{% translate "New player" %}</a>
   {% endif %}

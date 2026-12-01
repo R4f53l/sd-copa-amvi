@@ -19,6 +19,7 @@ from apps.championships.selectors import (
 from apps.shared.validators import is_uuid
 
 from . import services, stats, weather
+from .formation import formation
 from .forms import (
     CancelEventForm,
     LineupFormSet,
@@ -345,14 +346,14 @@ class MatchSheetView(MatchOfficialRequiredMixin, TemplateView):
         lineups = match.lineups.select_related(
             "player_registration__player"
         ).order_by("role", "shirt_number")
+        home_lineup = [e for e in lineups if e.team_id == match.home_team_id]
+        away_lineup = [e for e in lineups if e.team_id == match.away_team_id]
         context.update(live_context(self.request, match))
         context.update(
-            home_lineup=[
-                e for e in lineups if e.team_id == match.home_team_id
-            ],
-            away_lineup=[
-                e for e in lineups if e.team_id == match.away_team_id
-            ],
+            home_lineup=home_lineup,
+            away_lineup=away_lineup,
+            home_formation=formation(home_lineup),
+            away_formation=formation(away_lineup),
             can_manage=can_manage_matches(self.request.user),
             forecast=weather.match_forecast(match),
             live_interval=live_interval(match),

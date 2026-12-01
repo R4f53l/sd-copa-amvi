@@ -148,8 +148,8 @@
 {# --- Lineups (full width, after the timeline on every screen) ----------- #}
 <div class="section-head mt-5"><h2>{% translate "Lineups" %}</h2></div>
 <div class="row g-3">
-  {% with side="home" team=match.home_team lineup=home_lineup %}{% include "matches/_lineup_card.html" %}{% endwith %}
-  {% with side="away" team=match.away_team lineup=away_lineup %}{% include "matches/_lineup_card.html" %}{% endwith %}
+  {% with side="home" team=match.home_team lineup=home_lineup shape=home_formation %}{% include "matches/_lineup_card.html" %}{% endwith %}
+  {% with side="away" team=match.away_team lineup=away_lineup shape=away_formation %}{% include "matches/_lineup_card.html" %}{% endwith %}
 </div>
 {% endblock %}
 

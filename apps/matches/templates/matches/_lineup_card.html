@@ -1,27 +1,47 @@
 {% load i18n teams_tags %}
+{% comment %}
+One team's lineup: starters drawn on the pitch by position, bench below.
+Expects ``team``, ``lineup``, ``shape`` (formation dict from formation.py) and ``side``.
+{% endcomment %}
 <div class="col-md-6">
   <div class="card h-100">
     <div class="card-header d-flex justify-content-between align-items-center gap-2">
       <span class="d-flex align-items-center gap-2 fw-semibold text-truncate">{% team_badge team size="2rem" %}{{ team.team.name }}</span>
-      {% if can_officiate and not locked %}
-        <a class="btn btn-sm {% if lineup %}btn-outline-secondary{% else %}btn-primary{% endif %} text-nowrap" href="{% url 'matches:lineup' match.pk side %}">
-          {% if lineup %}{% icon "pencil" %}{% translate "Edit" %}{% else %}{% icon "plus" %}{% translate "Define" %}{% endif %}
-        </a>
+      <span class="d-flex align-items-center gap-3">
+        {% if shape.shape %}<span class="formation-shape">{{ shape.shape }}</span>{% endif %}
+        {% if can_officiate and not locked %}
+          <a class="btn btn-sm {% if lineup %}btn-outline-secondary{% else %}btn-primary{% endif %} text-nowrap" href="{% url 'matches:lineup' match.pk side %}">
+            {% if lineup %}{% icon "pencil" %}{% translate "Edit" %}{% else %}{% icon "plus" %}{% translate "Define" %}{% endif %}
+          </a>
+        {% endif %}
+      </span>
+    </div>
+    <div class="card-body">
+      {% if shape.rows %}
+        <div class="lineup-pitch" style="--kit: {{ team|team_color|default:'#ffffff' }}; --kit-text: {{ team|team_text_color }}">
+          {% include "includes/pitch_half.svg" %}
+          {% for row in shape.rows %}
+            <div class="pitch-row">
+              {% for entry in row %}
+                <div class="pitch-player">
+                  <span class="pitch-shirt">{{ entry.shirt_number|default:"–" }}{% if entry.is_captain %}<span class="cap" title="{% translate 'captain' %}">C</span>{% endif %}</span>
+                  <span class="pitch-name">{{ entry.player_registration.player.display_name }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        {% if shape.bench %}
+          <div class="section-title mt-3 mb-2">{% translate "Substitutes" %}</div>
+          <div class="bench">
+            {% for entry in shape.bench %}
+              <span class="bench-player"><span class="shirt">{{ entry.shirt_number|default:"–" }}</span>{{ entry.player_registration.player.display_name }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-state py-4"><span class="icon-tile">{% icon "shirt" %}</span><p>{% translate "Lineup not defined." %}</p></div>
       {% endif %}
     </div>
-    <ul class="list-group list-group-flush">
-      {% for entry in lineup %}
-        {% ifchanged entry.role %}
-          {% if entry.role == "SUBSTITUTE" %}<li class="list-group-item section-title bg-body-tertiary py-2">{% translate "Substitutes" %}</li>{% endif %}
-        {% endifchanged %}
-        <li class="list-group-item d-flex gap-3 align-items-center py-2{% if entry.role == 'SUBSTITUTE' %} text-body-secondary{% endif %}">
-          <span class="shirt">{{ entry.shirt_number|default:"—" }}</span>
-          <span class="flex-grow-1 text-truncate">{{ entry.player_registration.player.display_name }}</span>
-          {% if entry.is_captain %}<span class="badge text-bg-warning" title="{% translate 'captain' %}">C</span>{% endif %}
-        </li>
-      {% empty %}
-        <li class="list-group-item"><div class="empty-state py-4"><span class="icon-tile">{% icon "shirt" %}</span><p>{% translate "Lineup not defined." %}</p></div></li>
-      {% endfor %}
-    </ul>
   </div>
 </div>

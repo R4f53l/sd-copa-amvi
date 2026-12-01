@@ -1,0 +1,9 @@
+<svg class="pitch-half" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true" focusable="false"
+     fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke">
+  <rect x="14" y="14" width="372" height="492" rx="4"/>
+  <path d="M14 14h372"/>
+  <path d="M140 14a60 60 0 0 0 120 0"/>
+  <path d="M90 506V400h220v106M150 506v-40h100v40"/>
+  <path d="M160 400a45 45 0 0 1 80 0"/>
+  <circle cx="200" cy="440" r="3" fill="currentColor"/>
+</svg>

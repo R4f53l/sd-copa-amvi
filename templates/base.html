@@ -27,7 +27,7 @@
         {% icon "menu" "icon-lg" %}
       </button>
       <div class="collapse navbar-collapse" id="main-nav">
-        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1 py-2 py-lg-0">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1 d-none d-lg-flex">
           <li class="nav-item">
             {% if section == 'matches' and url_name != 'stats' %}
               <a class="nav-link active" aria-current="page" href="{% url 'matches:list' %}">{% icon "calendar" %}{% translate "Matches" %}</a>
@@ -54,7 +54,7 @@
             </li>
           {% endif %}
         </ul>
-        <div class="d-flex flex-wrap align-items-center gap-2 pb-3 pb-lg-0">
+        <div class="d-flex flex-wrap align-items-center gap-2 py-3 py-lg-0 ms-lg-auto">
           <form action="{% url 'set_language' %}" method="post" class="lang-select">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -96,6 +96,14 @@
         </div>
       </div>
     </div>
+  </nav>
+
+  <nav class="tabbar d-lg-none" aria-label="{% translate 'Menu' %}">
+    <a href="{% url 'home' %}"{% if url_name == 'home' %} class="active" aria-current="page"{% endif %}>{% icon "home" %}<span>{% translate "Home" %}</span></a>
+    <a href="{% url 'matches:list' %}"{% if section == 'matches' and url_name != 'stats' %} class="active" aria-current="page"{% endif %}>{% icon "calendar" %}<span>{% translate "Matches" %}</span></a>
+    <a href="{% url 'championships:list' %}"{% if section == 'championships' %} class="active" aria-current="page"{% endif %}>{% icon "trophy" %}<span>{% translate "Championships" %}</span></a>
+    <a href="{% url 'matches:stats' %}"{% if section == 'matches' and url_name == 'stats' %} class="active" aria-current="page"{% endif %}>{% icon "stats" %}<span>{% translate "Statistics" %}</span></a>
+    <a href="{% url 'teams:team_list' %}"{% if section == 'teams' %} class="active" aria-current="page"{% endif %}>{% icon "shield" %}<span>{% translate "Teams" %}</span></a>
   </nav>
   {% endwith %}
 
