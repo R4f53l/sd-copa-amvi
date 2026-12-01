@@ -614,3 +614,62 @@ class MatchEventTests(MatchPagesTestCase):
 
     def test_event_types_are_seeded(self):
         self.assertTrue(EventType.objects.filter(code="goal").exists())
+
+
+class ConcurrentSheetWriteTests(MatchPagesTestCase):
+    """
+    Writes to a match sheet re-read the match under a row lock, so a request
+    holding an outdated copy (loaded before another request changed the
+    match) acts on the committed state instead of its stale data.
+    """
+
+    def setUp(self):
+        self.set_lineups()
+
+    def record_goal(self, match):
+        from apps.matches.models import EventRole
+
+        return services.record_event(
+            match,
+            event_type=EventType.objects.get(code="goal"),
+            team=self.home,
+            period=1,
+            minute=10,
+            recorded_by=self.official,
+            participants={
+                EventRole.objects.get(code="scorer"): self.lineup_of(
+                    self.home, 9
+                )
+            },
+        )
+
+    def test_record_event_sees_a_match_closed_by_another_request(self):
+        stale = Match.objects.get(pk=self.match.pk)
+        Match.objects.filter(pk=self.match.pk).update(
+            status=Match.Status.FINISHED
+        )
+        with self.assertRaises(ValidationError):
+            self.record_goal(stale)
+        self.assertFalse(MatchEvent.objects.exists())
+
+    def test_cancel_event_sees_a_cancellation_by_another_request(self):
+        event = self.record_goal(self.match)
+        stale = MatchEvent.objects.get(pk=event.pk)
+        services.cancel_event(event, reason="Impedimento")
+
+        with self.assertRaises(ValidationError):
+            services.cancel_event(stale, reason="De novo")
+        event.refresh_from_db()
+        self.assertEqual(event.cancel_reason, "Impedimento")
+
+    def test_writes_lock_the_match_row(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        if not connection.features.has_select_for_update:
+            self.skipTest("database does not support SELECT ... FOR UPDATE")
+        with CaptureQueriesContext(connection) as queries:
+            self.record_goal(self.match)
+        self.assertTrue(
+            any("FOR UPDATE" in q["sql"] for q in queries.captured_queries)
+        )
