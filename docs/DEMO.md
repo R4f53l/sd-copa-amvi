@@ -1,36 +1,52 @@
 # Roteiro da demonstração — Copa AMVI
 
 Demonstração ao vivo para a apresentação final (Entrega IV, 30 minutos no total).
-Cerca de **12 minutos de demonstração**; o restante fica para os slides e perguntas.
+Cerca de **13 minutos de demonstração**; o restante fica para os slides e perguntas.
 
 Cada passo indica o **requisito da disciplina** que ele comprova.
+
+> Roteiro revisado em 30/11/2026, depois dos PRs #11 a #15 (classificação automática, tempo real por WebSocket, controle da partida e nova interface).
 
 ---
 
 ## Preparação (antes da apresentação)
 
-No servidor de demonstração (ou localmente):
+### Dados
+
+**No servidor de produção** as migrations rodam sozinhas quando o contêiner `web` inicia. Os demais comandos rodam dentro dele:
+
+```bash
+docker compose -f docker-compose.prod.yml exec web python manage.py seed_demo
+docker compose -f docker-compose.prod.yml exec web python manage.py import_ibge_cities
+docker compose -f docker-compose.prod.yml exec web python manage.py createsuperuser
+```
+
+**Localmente** (ensaio):
 
 ```bash
 python manage.py migrate
-python manage.py seed_demo                    # campeonato, times, jogadores, mesário
-python manage.py import_ibge_cities           # municípios do PI (API do IBGE)
-python manage.py createsuperuser              # se ainda não existir
+python manage.py seed_demo            # 8 times em 2 grupos, 2 jogos encerrados, 1 agendado
+python manage.py import_ibge_cities   # municípios do PI (API do IBGE)
+python manage.py createsuperuser
 ```
 
-Depois, no admin (`/admin/`):
+O `seed_demo` já deixa a Copa AMVI 2026 **em andamento** e o usuário `mesario` designado para os jogos.
 
-1. Em **Campeonatos**, deixe a Copa AMVI 2026 como **Em andamento**.
-2. Em **Jogos**, escolha o jogo agendado e:
-   - mude a data para **hoje**, em um horário próximo (a previsão do tempo aparece para até 16 dias);
-   - preencha o **link da transmissão** com um vídeo do YouTube que permita incorporação;
-   - designe o usuário `mesario` como mesário.
-3. Confira que o estádio do jogo tem **latitude e longitude** (os do `seed_demo` já têm).
+### Ajustes no admin (`/admin/`)
 
-Deixe abertas duas janelas do navegador:
+No **jogo agendado** (rodada 2):
+
+1. Mude a data para **hoje**, num horário próximo (a previsão do tempo aparece para jogos em até 16 dias).
+2. Preencha o **link da transmissão** com um vídeo do YouTube que permita incorporação.
+3. Confira que o estádio tem **latitude e longitude** (os do `seed_demo` já têm).
+
+A **situação do jogo não é editada no admin**: ela muda pelos botões de **Controle da partida** na súmula (passos 7 e 10).
+
+### Janelas abertas
 
 - **Janela A (torcedor):** aba anônima na página inicial.
-- **Janela B (mesário):** logada como `mesario` / `mesario123`.
+- **Janela B (mesário):** logada como `mesario` / `mesario123`, na súmula do jogo agendado.
+- **Janela C (opcional):** logada como administrador, para o admin e o Swagger.
 
 ---
 
@@ -38,20 +54,24 @@ Deixe abertas duas janelas do navegador:
 
 | # | Tempo | Onde | O que mostrar | Requisito |
 |---|---|---|---|---|
-| 1 | 1 min | A · `/` | Página inicial: campeonato em destaque, próximos jogos, últimos resultados. Trocar o idioma no menu para **English** e voltar | Projeto web Django, **internacionalização** |
-| 2 | 1 min | A · Jogos | Filtros por **cidade**, rodada e situação; paginação | **Paginação**, consultas ao banco |
-| 3 | 1 min | A · Times → um time | Página do time: campanha, elenco, artilheiros do time | Navegação entre módulos (apps) |
-| 4 | 1 min | B · login | Entrar com usuário errado (mensagem de erro) e depois certo. Mostrar **"Esqueceu a senha?"** e o e-mail chegando (console ou SMTP) | **Autenticação**, **recuperação de senha**, **envio de e-mail** |
-| 5 | 2 min | B · Súmula do jogo | Escalação: tentar 12 titulares (erro), corrigir para 11 + reservas + capitão | **Formulários**, **formsets**, **validação de dados**, **framework de mensagens** |
-| 6 | 2 min | B + A lado a lado | Mudar o jogo para **"1º tempo"** e registrar um **gol** na janela B. Na janela A (súmula do mesmo jogo), o placar e o lance a lance **atualizam sozinhos** em até 10 s | Comunicação cliente–servidor, **tempo real** |
-| 7 | 1 min | B | Cancelar o gol com motivo: o lance fica riscado e o placar volta | Auditoria, regras de negócio na camada de serviço |
-| 8 | 1 min | A · súmula | **Player do YouTube** incorporado e **previsão do tempo** do estádio | **Consumo de API externa** (Open-Meteo) |
-| 9 | 1 min | A · Estatísticas | Artilharia, assistências e disciplina atualizadas com o gol registrado | Consultas agregadas |
-| 10 | 1 min | `/admin/` | Admin customizado: jogo com escalação e lances como **inlines**, **fieldsets**, filtros; usuário com papel | **Customização do Admin** |
-| 11 | 30 s | `/api/docs/` | Swagger da API REST | **Fornecer API** para outros sistemas |
-| 12 | 30 s | terminal ou slide | `python manage.py import_ibge_cities --dry-run` | **Dados de governo** via API (IBGE) |
+| 1 | 1 min | A · `/` | Página inicial: campeonato em destaque, próximos jogos, últimos resultados. Trocar o idioma para **English** e voltar | Projeto web Django, **internacionalização** |
+| 2 | 1 min | A · Campeonatos → Copa AMVI | Classificação **por grupo**, com critérios de desempate. Marcar a **estrela de um time favorito**: ele fica destacado mesmo sem login | **Sessões anônimas** |
+| 3 | 30 s | A · Jogos | Filtros por **cidade**, rodada e situação; paginação | **Paginação**, consultas ao banco |
+| 4 | 30 s | A · Times → um time | Página do time: campanha, elenco, artilheiros | Navegação entre módulos (apps) |
+| 5 | 1 min | B · login | Entrar com senha errada (mensagem de erro) e depois certa. Mostrar **"Esqueceu a senha?"** e o e-mail chegando (console ou SMTP) | **Autenticação**, **recuperação de senha**, **envio de e-mail** |
+| 6 | 1,5 min | B · Escalação | Tentar **12 titulares** (erro) e **salvar sem capitão** (erro "Escolha o capitão do time"); corrigir para 11 titulares + reservas + capitão | **Formulários**, **formsets**, **validação de dados**, **framework de mensagens** |
+| 7 | 2 min | B + A lado a lado | Em B, **Controle da partida → 1º tempo** e registrar um **gol**. Em A (súmula do mesmo jogo), placar e lance a lance mudam **na hora**, sem recarregar | **Tempo real** (WebSocket com Django Channels + Redis), comunicação entre processos |
+| 8 | 30 s | B | Cancelar o gol com motivo: o lance fica riscado e o placar volta, também na hora em A | Auditoria, regras na camada de serviço |
+| 9 | 1 min | A · súmula | **Player do YouTube** incorporado e **previsão do tempo** do estádio | **Consumo de API externa** (Open-Meteo) |
+| 10 | 1,5 min | B → A | Registrar de novo o gol e um **cartão**; em **Controle da partida**, clicar em **Intervalo → 2º tempo → Encerrar jogo**. Em A, abrir a **classificação**: pontos, vitórias e saldo já atualizados | Regra de negócio: **classificação automática** e suspensões por cartões |
+| 11 | 30 s | A · Estatísticas | Artilharia, assistências e disciplina com os lances do jogo | Consultas agregadas |
+| 12 | 1 min | C · `/admin/` | Admin customizado: jogo com escalação e lances como **inlines**, **fieldsets**, filtros; usuário com papel | **Customização do Admin** |
+| 13 | 30 s | C · `/api/docs/` | Swagger: jogos, eventos, estatísticas e classificação em JSON | **Fornecer API** para outros sistemas |
+| 14 | 30 s | terminal ou slide | `python manage.py import_ibge_cities --dry-run` | **Dados de governo** via API (IBGE) |
 
 Ao longo do roteiro, aponte o **humanize** ("hoje", "há 2 minutos", "4.000 lugares").
+
+**Extra, se sobrar tempo:** criar um jogo de **Semifinal** e tentar encerrá-lo empatado. O sistema exige prorrogação ou pênaltis, porque mata-mata precisa de um vencedor.
 
 ---
 
@@ -60,8 +80,9 @@ Ao longo do roteiro, aponte o **humanize** ("hoje", "há 2 minutos", "4.000 luga
 | Problema | Solução |
 |---|---|
 | Internet lenta ou fora do ar | A previsão do tempo some sozinha (a página não quebra). Use capturas de tela nos slides para o clima e o player |
-| O vídeo não carrega | O link "Assistir no YouTube" continua disponível |
-| A atualização ao vivo demora | Ela ocorre a cada 10 s com o jogo em andamento; se precisar, recarregue a janela A |
+| O vídeo não carrega | Use um link de outra plataforma (vira o botão "Assistir à transmissão") ou mostre capturas de tela |
+| A atualização na hora não acontece | Se o WebSocket cair (ex.: Redis fora do ar), a página volta sozinha a consultar o servidor a cada 10 s. Em último caso, recarregue a janela A |
+| O jogo já foi encerrado num ensaio | Rode `seed_demo` de novo num banco limpo, ou crie outro jogo pelo painel (**Novo jogo**) e escale os times |
 | Erro inesperado no servidor | Tenha a demonstração gravada em vídeo como reserva |
 
 ---
@@ -69,8 +90,10 @@ Ao longo do roteiro, aponte o **humanize** ("hoje", "há 2 minutos", "4.000 luga
 ## Checklist final (no dia)
 
 - [ ] Servidor no ar, com HTTPS e domínio
-- [ ] Dados preparados (passos da seção "Preparação")
+- [ ] **Redis** rodando no servidor e WebSocket testado pelo domínio (`wss://`): passo 7 com duas janelas
+- [ ] `/healthz/` respondendo
+- [ ] Dados preparados (seção "Preparação"), com o jogo do roteiro **agendado** e a data de hoje
 - [ ] Usuários `admin` e `mesario` com senhas conhecidas pelo apresentador
 - [ ] E-mail de recuperação de senha testado no servidor
-- [ ] Janela anônima e janela logada abertas
+- [ ] Janelas A, B e C abertas
 - [ ] Vídeo de reserva da demonstração
