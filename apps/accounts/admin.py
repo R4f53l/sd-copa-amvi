@@ -1,4 +1,4 @@
-"""Django admin configuration for the accounts app."""
+"""Configuração do admin do Django para o app de contas."""
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin

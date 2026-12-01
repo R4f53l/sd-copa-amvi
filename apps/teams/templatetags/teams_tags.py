@@ -1,4 +1,4 @@
-"""Template helpers to display teams consistently across the site."""
+"""Recursos de template para exibir os times de forma consistente no site."""
 
 import re
 
@@ -12,7 +12,7 @@ FALLBACK_BG = "#5b6b63"
 
 
 def _readable_text_on(background):
-    """Black or white, whichever contrasts more with ``background``."""
+    """Escolhe preto ou branco, conforme o que contrasta melhor com ``background``."""
     red, green, blue = (int(background[i : i + 2], 16) for i in (1, 3, 5))
     luminance = 0.299 * red + 0.587 * green + 0.114 * blue
     return "#14231b" if luminance > 160 else "#ffffff"
@@ -21,8 +21,8 @@ def _readable_text_on(background):
 @register.simple_tag
 def team_badge(team, size="2.25rem"):
     """
-    The team's crest, or its initials on the team colours when there is
-    no crest. Accepts a ``Team`` or a ``ChampionshipTeam``.
+    Exibe o escudo do time ou, se ele não existir, suas iniciais nas cores
+    do uniforme. Aceita um ``Team`` ou ``ChampionshipTeam``.
     """
     team = getattr(team, "team", team)
     if team is None:
@@ -59,7 +59,7 @@ def team_badge(team, size="2.25rem"):
 
 @register.filter
 def team_color(team):
-    """Primary colour of a ``Team``/``ChampionshipTeam`` (for accents)."""
+    """Cor principal de um ``Team`` ou ``ChampionshipTeam``, usada nos detalhes."""
     team = getattr(team, "team", team)
     color = getattr(team, "primary_color", "") or ""
     return color if HEX_COLOR.match(color) else ""
@@ -67,6 +67,6 @@ def team_color(team):
 
 @register.filter
 def team_text_color(team):
-    """Readable text colour on the team's primary colour (shirt numbers)."""
+    """Cor de texto legível sobre a cor principal do time, como no número da camisa."""
     color = team_color(team)
     return _readable_text_on(color) if color else "#14231b"

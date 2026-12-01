@@ -1,8 +1,8 @@
 """
-Django settings for Copa AMVI (website + REST API).
+Configurações do Django para a Copa AMVI (site e API REST).
 
-All environment-specific values are read from environment variables
-(or a local ``.env`` file). See ``.env.example`` for the full list.
+Os valores específicos de cada ambiente vêm de variáveis de ambiente
+(ou do arquivo local ``.env``). A lista completa está em ``.env.example``.
 """
 
 from datetime import timedelta
@@ -26,12 +26,12 @@ ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
 
 # ---------------------------------------------------------------------------
-# Application definition
+# Aplicações
 # ---------------------------------------------------------------------------
 
 DJANGO_APPS = [
-    # Must come before django.contrib.staticfiles so that ``runserver``
-    # serves the ASGI application (HTTP + WebSocket).
+    # Precisa vir antes de django.contrib.staticfiles para que o ``runserver``
+    # sirva a aplicação ASGI (HTTP + WebSocket).
     "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -51,8 +51,8 @@ THIRD_PARTY_APPS = [
     "channels",
 ]
 
-# One app per bounded context. Cross-app relations use "app_label.Model"
-# strings, so the order below only matters for readability.
+# Uma aplicação por contexto delimitado. Relações entre aplicações usam
+# strings no formato "app_label.Model"; a ordem abaixo é apenas visual.
 LOCAL_APPS = [
     "apps.accounts",
     "apps.teams",
@@ -88,7 +88,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
-            # {% icon %} is available in every template without {% load %}.
+            # {% icon %} fica disponível em todos os modelos sem precisar de {% load %}.
             "builtins": ["apps.shared.ui"],
         },
     },
@@ -99,7 +99,7 @@ ASGI_APPLICATION = "config.asgi.application"
 
 
 # ---------------------------------------------------------------------------
-# Database
+# Banco de dados
 # ---------------------------------------------------------------------------
 
 DATABASES = {
@@ -115,16 +115,16 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # ---------------------------------------------------------------------------
-# Authentication
+# Autenticação
 # ---------------------------------------------------------------------------
 
 AUTH_USER_MODEL = "accounts.User"
 
-# The website (public portal and table official panel) uses session login.
-# JWT is only for external API clients.
+# O site (portal público e painel do mesário) usa autenticação por sessão.
+# O JWT fica reservado aos clientes externos da API.
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "matches:list"
-LOGOUT_REDIRECT_URL = "home"  # public landing page
+LOGOUT_REDIRECT_URL = "home"  # página inicial pública
 
 _PASSWORD_VALIDATION = "django.contrib.auth.password_validation"
 AUTH_PASSWORD_VALIDATORS = [
@@ -142,13 +142,12 @@ AUTH_PASSWORD_VALIDATORS = [
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        # Lets the site's own JavaScript call the API with the logged-in
-        # session (CSRF is enforced on writes).
+        # Permite que o JavaScript do próprio site chame a API com a sessão
+        # autenticada; nas operações de escrita, a proteção CSRF continua ativa.
         "rest_framework.authentication.SessionAuthentication",
     ),
-    # Public read access for fans; writes require an authenticated user.
-    # Role-specific rules (admin / table official) live in each app's
-    # permissions module.
+    # Torcedores podem consultar os dados; para escrever, é preciso entrar.
+    # As regras por perfil (admin/mesário) ficam no módulo de permissões de cada app.
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
     ),
@@ -205,7 +204,7 @@ SPECTACULAR_SETTINGS = {
 
 
 # ---------------------------------------------------------------------------
-# Django Channels (live match feed)
+# Django Channels (acompanhamento ao vivo das partidas)
 # ---------------------------------------------------------------------------
 
 REDIS_URL = env("REDIS_URL", default="")
@@ -218,19 +217,19 @@ if REDIS_URL:
         },
     }
 else:
-    # Single-process only; fine for local development.
+    # Funciona em um único processo, o que basta para o desenvolvimento local.
     CHANNEL_LAYERS = {
         "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
     }
 
 
 # ---------------------------------------------------------------------------
-# Cache (weather forecasts, etc.)
+# Cache (previsão do tempo e outros dados)
 # ---------------------------------------------------------------------------
 
 if REDIS_URL:
-    # Shared by every Daphne worker; uses the redis client that
-    # channels-redis already installs.
+    # Compartilhado pelos processos do Daphne; usa o cliente Redis que
+    # o channels-redis já instala.
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
@@ -248,43 +247,44 @@ CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
 
 
 # ---------------------------------------------------------------------------
-# Security (forms behind HTTPS)
+# Segurança (formulários servidos por HTTPS)
 # ---------------------------------------------------------------------------
 
-# e.g. https://copaamvi.com.br — required for POSTs from the site in
-# production.
+# Ex.: https://copaamvi.com.br — necessário para POSTs do site em produção.
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
 if not DEBUG:
-    # Nginx terminates TLS and tells Django the original scheme.
+    # O Nginx encerra o TLS e informa ao Django o protocolo original.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
-    # The container health check calls Daphne directly over plain HTTP.
+    # A verificação de saúde do contêiner chama o Daphne diretamente por HTTP.
     SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
-    # Start low (e.g. 3600) and raise to 31536000 once HTTPS is stable:
-    # browsers remember HSTS and refuse plain HTTP for that long.
+    # Começar com um valor baixo (por exemplo, 3600) e aumente para 31536000
+    # quando o HTTPS estiver estável: os navegadores guardam o HSTS e recusam
+    # HTTP sem criptografia durante todo esse período.
     SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
         "SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False
     )
     SECURE_HSTS_PRELOAD = False
-    # Deliberate: subdomains (e.g. a free DNS provider's) may not have
-    # HTTPS, and preload is a long-term commitment for a course project.
+    # Intencional: subdomínios (como os de provedores DNS gratuitos) podem não
+    # ter HTTPS, e habilitar o preload é um compromisso de longo prazo.
     SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
-    # The match page embeds YouTube, but nothing should embed this site.
+    # A página da partida incorpora vídeos do YouTube, mas este site não deve
+    # ser incorporado por outras páginas.
     X_FRAME_OPTIONS = "DENY"
 
 
 # ---------------------------------------------------------------------------
-# E-mail (password recovery)
+# E-mail (recuperação de senha)
 # ---------------------------------------------------------------------------
 
-# consolemail:// prints e-mails to the terminal (development).
-# Production example: smtp+tls://user:password@smtp.example.com:587
+# consolemail:// mostra os e-mails no terminal durante o desenvolvimento.
+# Exemplo em produção: smtp+tls://user:password@smtp.example.com:587
 EMAIL_CONFIG = env.email_url("EMAIL_URL", default="consolemail://")
 globals().update(EMAIL_CONFIG)  # EMAIL_BACKEND, EMAIL_HOST, ...
 DEFAULT_FROM_EMAIL = env(
@@ -294,7 +294,7 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 
 # ---------------------------------------------------------------------------
-# Internationalization
+# Internacionalização
 # ---------------------------------------------------------------------------
 
 LANGUAGE_CODE = "pt-br"
@@ -309,7 +309,7 @@ USE_TZ = True
 
 
 # ---------------------------------------------------------------------------
-# Static and media files
+# Arquivos estáticos e de mídia
 # ---------------------------------------------------------------------------
 
 STATIC_URL = "static/"
@@ -321,7 +321,7 @@ MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
 STATIC_ROOT = env.path("STATIC_ROOT", default=STATIC_ROOT)
 
 if not DEBUG:
-    # Hashed file names, so Nginx can cache static files for a long time.
+    # Nomes com hash permitem ao Nginx manter arquivos estáticos em cache por mais tempo.
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -336,12 +336,12 @@ if not DEBUG:
 
 
 # ---------------------------------------------------------------------------
-# Logging (stdout, collected by Docker: ``docker compose logs web``)
+# Registros (stdout, consultáveis pelo Docker com ``docker compose logs web``)
 # ---------------------------------------------------------------------------
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
 
-# Optional comma-separated e-mails that receive 500 error reports.
+# Lista opcional de e-mails, separados por vírgula, que recebe alertas de erro 500.
 ADMINS = env.list("ADMINS", default=[])
 
 LOGGING = {

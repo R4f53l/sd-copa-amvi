@@ -1,5 +1,5 @@
-# Production stack: Nginx (HTTPS) -> Daphne (Django) -> Postgres + Redis.
-# Set production variables in .env using .env.production.example.
+# Pilha de produção: Nginx (HTTPS) -> Daphne (Django) -> Postgres + Redis.
+# Defina as variáveis de produção no .env usando .env.production.example.
 #   docker compose -f docker-compose.prod.yml up -d --build
 services:
   db:
@@ -16,7 +16,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    # Small VM (1 GB RAM): keep Postgres frugal.
+    # Em VMs pequenas (1 GB de RAM), mantenha o Postgres econômico.
     command: >
       postgres
       -c shared_buffers=64MB
@@ -62,7 +62,7 @@ services:
       - "443:443"
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}
-      # Only ${DOMAIN} is replaced in the template; nginx's own $vars stay.
+      # Só ${DOMAIN} é substituído no modelo; as variáveis do próprio Nginx ficam intactas.
       NGINX_ENVSUBST_FILTER: DOMAIN
     volumes:
       - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
@@ -73,7 +73,7 @@ services:
       - ./deploy/scripts/nginx-reload-loop.sh:/reload-loop.sh:ro
     depends_on:
       - web
-    # Reloads every 12 hours to pick up renewed certificates.
+    # Recarrega a cada 12 horas para reconhecer certificados renovados.
     command: ["/bin/sh", "/reload-loop.sh"]
 
   certbot:

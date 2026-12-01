@@ -1,4 +1,4 @@
-"""Health check used by Docker, Nginx and external uptime monitors."""
+"""Verificação de saúde usada pelo Docker, Nginx e monitores externos."""
 
 import logging
 
@@ -10,12 +10,12 @@ from django.views.decorators.http import require_GET
 logger = logging.getLogger(__name__)
 
 
-# Not wrapped in ATOMIC_REQUESTS: a dead database must yield 503, not 500.
+# Não use ATOMIC_REQUESTS aqui: se o banco cair, a resposta deve ser 503, não 500.
 @transaction.non_atomic_requests
 @never_cache
 @require_GET
 def healthz(request):
-    """Return 200 when the app can reach the database, 503 otherwise."""
+    """Retorna 200 se o app alcançar o banco; caso contrário, retorna 503."""
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")

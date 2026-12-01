@@ -84,7 +84,7 @@ class CityFilterTests(MatchPagesTestCase):
         )
         url = reverse("matches:list")
 
-        # No stadium yet: falls back to the home team's city (Picos).
+        
         response = self.client.get(url, {"city": picos.pk})
         self.assertEqual(list(response.context["matches"]), [self.match])
 

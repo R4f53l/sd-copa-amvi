@@ -1,4 +1,4 @@
-"""Django admin configuration for the championships app."""
+"""Configuração do admin do Django para o app de campeonatos."""
 
 from django.contrib import admin
 

@@ -1,9 +1,9 @@
 """
-Weather forecast for a match, from the free Open-Meteo API
-(https://open-meteo.com — no API key required).
+Previsão do tempo para uma partida, consultada na API gratuita do Open-Meteo
+(https://open-meteo.com — não precisa de chave de API).
 
-Results are cached so a busy match page does not hit the API on every
-request, and any failure simply hides the forecast.
+Os resultados ficam em cache para que uma página movimentada não consulte a API
+a cada acesso. Se houver uma falha, a previsão simplesmente não aparece.
 """
 
 import logging
@@ -22,12 +22,12 @@ from .models import Match
 logger = logging.getLogger(__name__)
 
 API_URL = "https://api.open-meteo.com/v1/forecast"
-FORECAST_DAYS = 16  # Open-Meteo's forecast horizon
+FORECAST_DAYS = 16  # Horizonte de previsão do Open-Meteo.
 CACHE_SECONDS = 30 * 60
 FAILURE_CACHE_SECONDS = 5 * 60
 _FAILED = "failed"
 
-# WMO weather interpretation codes, grouped.
+# Códigos de interpretação do tempo da OMM, agrupados por condição.
 WEATHER_CODES = [
     ((0,), "sun", _("Clear sky")),
     ((1, 2), "cloud-sun", _("Partly cloudy")),
@@ -64,7 +64,7 @@ class Forecast:
 
 
 def match_forecast(match):
-    """Forecast for the match kick-off hour, or ``None`` if unavailable."""
+    """Retorna a previsão para o horário da partida, ou ``None`` se indisponível."""
     stadium = match.stadium
     if (
         stadium is None

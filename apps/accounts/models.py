@@ -5,8 +5,8 @@ from django.utils.translation import gettext_lazy as _
 
 class User(AbstractUser):
     """
-    Back-office user. Fans consume the public API anonymously, so every
-    account belongs to either the organising staff or a table official.
+    Usuário da área administrativa. Como torcedores acessam a API pública
+    sem login, cada conta pertence à organização ou é de um mesário.
     """
 
     class Role(models.TextChoices):
@@ -41,10 +41,10 @@ class User(AbstractUser):
         return self.role == self.Role.TABLE_OFFICIAL
 
     def save(self, *args, **kwargs):
-        # Superusers (e.g. from ``createsuperuser``) are administrators.
+        # superusuários (por exemplo, criados com ``createsuperuser``) são admins.
         if self.is_superuser:
             self.role = self.Role.ADMIN
-        # Admins manage the tournament through the Django admin as well.
+        # admins também gerenciam o campeonato pelo admin do Django.
         if self.role == self.Role.ADMIN:
             self.is_staff = True
         super().save(*args, **kwargs)

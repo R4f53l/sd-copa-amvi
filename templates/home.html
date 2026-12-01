@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-{# --- Featured championship --------------------------------------------- #}
+{# --- Campeonato em destaque --------------------------------------------- #}
 <section class="card pitch mb-5">
   {% include "includes/pitch_lines.svg" %}
   <div class="card-body p-4 p-md-5">
@@ -40,7 +40,7 @@
   </div>
 </section>
 
-{# --- Live now (refreshes by itself) ---------------------------------- #}
+{# --- Ao vivo (atualiza sozinho) ----------------------------------------- #}
 <div data-live-url="{% url 'home_live' %}" data-live-interval="{{ live_interval }}">
   <div data-live-region="live-now">{% include "_live_now.html" %}</div>
 </div>
@@ -90,7 +90,7 @@
 {% endif %}
 
 <div class="row g-4 g-lg-5">
-  {# --- Next fixtures ---------------------------------------------------- #}
+  {# --- Próximos jogos ---------------------------------------------------- #}
   <section class="col-lg-6" aria-labelledby="upcoming-title">
     <div class="section-head">
       <h2 id="upcoming-title">{% translate "Next matches" %}</h2>
@@ -105,7 +105,7 @@
     </div>
   </section>
 
-  {# --- Latest results --------------------------------------------------- #}
+  {# --- Resultados recentes ----------------------------------------------- #}
   <section class="col-lg-6" aria-labelledby="results-title">
     <div class="section-head">
       <h2 id="results-title">{% translate "Latest results" %}</h2>

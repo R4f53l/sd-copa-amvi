@@ -1,9 +1,9 @@
 """
-Arrange a team's starters on the pitch for the match sheet.
+Organiza os titulares de um time no campo da súmula.
 
-Rows go from attack to goal (forwards first), the way the pitch is drawn
-with the team attacking upwards. Starters without a position fall into
-midfield so nobody disappears from the drawing.
+As linhas vão do ataque ao gol (atacantes primeiro), conforme o desenho do campo,
+com o time atacando para cima. Titulares sem posição são colocados no meio-campo
+para que ninguém desapareça do desenho.
 """
 
 from apps.teams.models import Player
@@ -20,8 +20,8 @@ ROW_ORDER = (
 
 def formation(lineup):
     """
-    ``{"rows": [[entry, ...], ...], "shape": "4-4-2", "bench": [...]}``
-    for a list of ``Lineup`` entries of one team.
+    Retorna ``{"rows": [[entry, ...], ...], "shape": "4-4-2", "bench": [...]}``
+    para uma lista de escalações ``Lineup`` de um time.
     """
     rows = {code: [] for code in ROW_ORDER}
     bench = []

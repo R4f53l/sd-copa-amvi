@@ -1,6 +1,6 @@
 """
-Superusers created before ``User.save()`` started enforcing it kept the
-default "table official" role. Make them administrators.
+Superusuários criados antes de ``User.save()`` impor essa regra mantiveram
+o perfil padrão de mesário. Atualiza essas contas para administradores.
 """
 
 from django.db import migrations
@@ -17,6 +17,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Nothing to undo: the previous role was just the default.
+        # Nada a reverter: o perfil anterior era apenas o valor padrão.
         migrations.RunPython(superusers_to_admin, migrations.RunPython.noop),
     ]

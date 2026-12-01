@@ -31,12 +31,12 @@ with transaction.atomic():
         Match.objects.filter(championship=campeonato).delete()
         campeonato.delete()
 
-    # Remove os jogadores do seed que não tenham outras inscrições.
+    # Remove os jogadores da carga de demonstração que não tenham outras inscrições.
     Player.objects.filter(id__in=ids_jogadores).exclude(
         registrations__isnull=False
     ).delete()
 
-    # Remove os times do seed sem participações em outros campeonatos.
+    # Remove os times da carga de demonstração sem participações em outros campeonatos.
     Team.objects.filter(id__in=ids_times).exclude(
         championship_entries__isnull=False
     ).delete()
@@ -49,10 +49,10 @@ with transaction.atomic():
         teams__isnull=False
     ).exclude(stadiums__isnull=False).delete()
 
-    # Remove somente o mesário criado pelo seed, não o superuser.
+    # Remove somente o mesário criado pela carga de demonstração, não o superusuário.
     User.objects.filter(username="mesario-faker").delete()
 
-    # O seed ajusta as relações desses papéis; restaura as relações
+    # A carga ajusta as relações desses papéis; restaura as relações
     # definidas originalmente pela migration matches.0002.
     scorer = EventRole.objects.get(code="scorer")
     scorer.event_types.set(

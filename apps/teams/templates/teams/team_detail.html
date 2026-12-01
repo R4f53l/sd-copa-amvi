@@ -11,7 +11,7 @@
   </ol>
 </nav>
 
-{# --- Profile ------------------------------------------------------------- #}
+{# --- Perfil -------------------------------------------------------------- #}
 <section class="card team-hero mb-5"{% with color=team|team_color %}{% if color %} style="--team-color: {{ color }}"{% endif %}{% endwith %}>
   <div class="card-body p-4 p-md-5 d-flex flex-wrap align-items-center gap-4">
     {% team_badge team size="6rem" %}
@@ -46,7 +46,7 @@
 {% if not entry %}
   <div class="card"><div class="empty-state"><span class="icon-tile">{% icon "trophy" %}</span><p>{% translate "This team is not enrolled in any championship yet." %}</p></div></div>
 {% else %}
-  {# --- Campaign --------------------------------------------------------- #}
+  {# --- Campanha ---------------------------------------------------------- #}
   <section class="mb-5" aria-labelledby="campaign-title">
     <div class="section-head">
       <h2 id="campaign-title">{% translate "Campaign" %} · {{ entry.championship }}</h2>
@@ -63,7 +63,7 @@
   </section>
 
   <div class="row g-4">
-    {# --- Fixtures --------------------------------------------------------- #}
+    {# --- Jogos ------------------------------------------------------------ #}
     <div class="col-lg-7">
       <div class="section-head"><h2>{% translate "Next matches" %}</h2></div>
       <div class="d-grid gap-2 mb-4">
@@ -85,13 +85,13 @@
     </div>
 
     <div class="col-lg-5">
-      {# --- Team scorers --------------------------------------------------- #}
+      {# --- Artilheiros do time -------------------------------------------- #}
       {% translate "Top scorers" as title %}{% translate "goals" as unit %}
       <div class="mb-4">
         {% include "matches/_ranking.html" with title=title icon="ball" rows=scorers unit=unit empty_message=_("No goals scored yet.") %}
       </div>
 
-      {# --- Squad ----------------------------------------------------------- #}
+      {# --- Elenco ---------------------------------------------------------- #}
       <div class="card">
         <div class="card-body">
           <div class="card-title-row"><span class="icon-tile">{% icon "shirt" %}</span><h2 class="h5">{% translate "Squad" %}</h2></div>

@@ -1,1 +1,1 @@
-"""management package."""
+"""Pacote de comandos de gerenciamento."""

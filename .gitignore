@@ -7,10 +7,10 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Environment / secrets
+# Ambiente e segredos
 .env
 
-# Production server data (docker-compose.prod.yml)
+# Dados do servidor de produção (docker-compose.prod.yml)
 backups/
 deploy/certbot/
 
@@ -20,7 +20,7 @@ media/
 staticfiles/
 *.log
 
-# Editors / OS
+# Editores e sistema operacional
 .idea/
 .vscode/
 *.swp

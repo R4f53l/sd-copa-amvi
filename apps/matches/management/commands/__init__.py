@@ -1,1 +1,1 @@
-"""management commands package."""
+"""Pacote de comandos de gerenciamento do app de partidas."""

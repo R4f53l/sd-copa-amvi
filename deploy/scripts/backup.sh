@@ -1,7 +1,7 @@
 #!/bin/sh
-# Daily PostgreSQL backup loop (runs inside the "backup" service).
-#   BACKUP_KEEP_DAYS  how many days of dumps to keep (default 7)
-#   BACKUP_INTERVAL   seconds between dumps (default 86400 = 1 day)
+# Rotina diária de backup do PostgreSQL (executada no serviço "backup").
+#   BACKUP_KEEP_DAYS  quantos dias de cópias manter (padrão: 7)
+#   BACKUP_INTERVAL   intervalo entre cópias, em segundos (padrão: 86400 = 1 dia)
 set -eu
 
 BACKUP_DIR=/backups
@@ -16,7 +16,7 @@ write_backup() (
         mv "$tmp/dump" "$file"
 )
 
-# Manual dumps use the same format and are published only after success.
+# Cópias manuais usam o mesmo formato e só são publicadas quando terminam com sucesso.
 if [ "$#" -eq 1 ]; then
     write_backup "$1"
     exit

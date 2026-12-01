@@ -1,9 +1,9 @@
 """
-Minimal JSON-over-HTTP client for third-party public APIs.
+Cliente HTTP mínimo para consumir APIs públicas de terceiros em JSON.
 
-Uses only the standard library. Every failure (network, HTTP status,
-invalid JSON) is raised as ``ExternalServiceError`` so callers can degrade
-gracefully instead of breaking the page.
+Usa apenas a biblioteca padrão. Qualquer falha (rede, status HTTP ou JSON
+inválido) gera ``ExternalServiceError``, permitindo que quem chamou esconda
+o recurso com elegância em vez de quebrar a página.
 """
 
 import json
@@ -11,12 +11,12 @@ from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-DEFAULT_TIMEOUT = 5  # seconds
+DEFAULT_TIMEOUT = 5  # segundos
 USER_AGENT = "copa-amvi/1.0 (+https://github.com/R4f53l/sd-copa-amvi)"
 
 
 class ExternalServiceError(Exception):
-    """A third-party API could not be reached or answered badly."""
+    """A API de terceiros não pôde ser acessada ou respondeu de forma inválida."""
 
 
 def get_json(url, params=None, timeout=DEFAULT_TIMEOUT):

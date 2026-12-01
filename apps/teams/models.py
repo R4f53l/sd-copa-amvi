@@ -7,8 +7,8 @@ from apps.shared.models import TimeStampedModel
 
 class City(models.Model):
     """
-    Participating municipality. A table (instead of free text) keeps
-    spelling consistent so the public "filter by city" works.
+    Município participante. O cadastro em tabela, em vez de texto livre,
+    mantém a grafia consistente e permite filtrar as páginas públicas por cidade.
     """
 
     name = models.CharField(_("name"), max_length=100)
@@ -116,9 +116,8 @@ class Team(TimeStampedModel):
 
 class Player(TimeStampedModel):
     """
-    A person who plays football. The link to a team is *not* stored here:
-    it is time- and championship-dependent and lives in
-    ``championships.PlayerRegistration``.
+    Pessoa que joga futebol. O vínculo com o time *não* fica aqui: ele depende
+    do período e do campeonato e é registrado em ``championships.PlayerRegistration``.
     """
 
     class Position(models.TextChoices):

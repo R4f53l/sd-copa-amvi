@@ -1,5 +1,5 @@
-// Lineup editor: live counters, row highlighting and a single captain.
-// The server validates everything again; this only gives instant feedback.
+// Editor da escalação: contadores ao vivo, destaque das linhas e um capitão.
+// O servidor também valida os dados; aqui o retorno é apenas imediato.
 (function () {
   const form = document.getElementById("lineup-form");
   if (!form) return;
@@ -42,7 +42,7 @@
   form.addEventListener("change", function (event) {
     const target = event.target;
     if (target.matches("[data-captain-input]") && target.checked) {
-      // Only one captain: unmark the others, and list the captain.
+      // Só pode haver um capitão: desmarque os demais e marque o escolhido.
       form.querySelectorAll("[data-captain-input]").forEach(function (other) {
         if (other !== target) other.checked = false;
       });

@@ -1,4 +1,4 @@
-{% load i18n humanize teams_tags matches_tags %}{# Live region "timeline": rendered by the sheet and by matches:live. #}
+{% load i18n humanize teams_tags matches_tags %}{# Área ao vivo "timeline": exibida pela súmula e por matches:live. #}
 <ul class="timeline">
   {% for event in events %}
     <li class="timeline-item{% if event.is_canceled %} is-canceled{% endif %}"{% with color=event.team|team_color %}{% if color %} style="--team-color: {{ color }}"{% endif %}{% endwith %}>

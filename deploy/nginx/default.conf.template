@@ -1,4 +1,4 @@
-# Rendered by the nginx image at start-up: ${DOMAIN} comes from .env.
+# Renderizado pela imagem do Nginx ao iniciar: ${DOMAIN} vem do .env.
 upstream django {
     server web:8000;
 }
@@ -8,7 +8,7 @@ map $http_upgrade $connection_upgrade {
     ''      close;
 }
 
-# HTTP: only the Let's Encrypt challenge; everything else goes to HTTPS.
+# HTTP: somente o desafio do Let's Encrypt; todo o restante vai para HTTPS.
 server {
     listen 80;
     listen [::]:80;
@@ -35,7 +35,7 @@ server {
     ssl_session_cache shared:SSL:5m;
     ssl_session_timeout 1d;
 
-    # Championship regulations (PDF), team crests and player photos.
+    # Regulamentos dos campeonatos (PDF), escudos dos times e fotos dos jogadores.
     client_max_body_size 10m;
 
     gzip on;
@@ -54,7 +54,7 @@ server {
         add_header X-Content-Type-Options nosniff;
     }
 
-    # Live match feed (Django Channels).
+    # Acompanhamento das partidas ao vivo (Django Channels).
     location /ws/ {
         proxy_pass http://django;
         proxy_http_version 1.1;

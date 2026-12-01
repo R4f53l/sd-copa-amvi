@@ -5,7 +5,7 @@ description = "Sistema web do campeonato regional de futebol Copa AMVI (Piauí).
 readme = "README.md"
 requires-python = ">=3.12"
 
-# Dependencies are pinned in requirements.txt / requirements-dev.txt.
+# As dependências têm versões fixadas em requirements.txt e requirements-dev.txt.
 
 [tool.ruff]
 line-length = 79

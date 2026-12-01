@@ -1,14 +1,14 @@
-"""Form helpers shared by the bounded contexts."""
+"""Recursos de formulário compartilhados pelos contextos delimitados."""
 
 from django import forms
 
 
 class BootstrapFormMixin:
     """
-    Add Bootstrap 5 CSS classes to every widget of the form.
+    Adiciona classes CSS do Bootstrap 5 aos campos do formulário.
 
-    Forms that add fields after ``__init__`` must call
-    ``apply_bootstrap_classes()`` again once those fields exist.
+    Formulários que adicionam campos depois de ``__init__`` precisam chamar
+    ``apply_bootstrap_classes()`` novamente quando esses campos existirem.
     """
 
     def __init__(self, *args, **kwargs):

@@ -15,7 +15,7 @@ from rest_framework_simplejwt.views import (
 from .health import healthz
 from .views import HomeLiveView, HomeView
 
-# REST API for external systems. The website itself uses the web routes.
+# API REST para sistemas externos. O site usa as rotas web.
 api_v1 = [
     path("auth/token/", TokenObtainPairView.as_view(), name="token_obtain"),
     path(
@@ -27,7 +27,7 @@ api_v1 = [
     path("matches/", include("apps.matches.api.urls")),
 ]
 
-# Server-rendered website (public portal and table official panel).
+# Site renderizado no servidor (portal público e painel do mesário).
 web = [
     path("accounts/", include("apps.accounts.urls")),
     path("teams/", include("apps.teams.urls")),

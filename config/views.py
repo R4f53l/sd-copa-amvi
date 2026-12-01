@@ -1,4 +1,4 @@
-"""Site-level pages that aggregate several bounded contexts."""
+"""Páginas do site que reúnem informações de vários contextos."""
 
 from django.db.models import F, Sum
 from django.http import JsonResponse
@@ -14,7 +14,7 @@ UPCOMING_LIMIT = 6
 RESULTS_LIMIT = 6
 STANDINGS_LIMIT = 8
 SCORERS_LIMIT = 5
-# Seconds between refreshes of the "live now" section of the home page.
+# Segundos entre as atualizações da seção "ao vivo" da página inicial.
 HOME_LIVE_REFRESH_SECONDS = 30
 
 
@@ -39,7 +39,7 @@ def live_matches(championship):
 
 
 class HomeView(TemplateView):
-    """Public landing page: live matches, next fixtures, latest results."""
+    """Página pública inicial: jogos ao vivo, próximos confrontos e resultados recentes."""
 
     template_name = "home.html"
 
@@ -88,7 +88,7 @@ class HomeView(TemplateView):
 
 
 class HomeLiveView(View):
-    """JSON for the "live now" region of the home page (see live.js)."""
+    """JSON da área "ao vivo" da página inicial (consulte live.js)."""
 
     def get(self, request):
         matches = list(live_matches(featured_championship()))

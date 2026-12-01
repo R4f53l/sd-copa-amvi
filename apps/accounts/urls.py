@@ -5,9 +5,7 @@ from . import views
 
 app_name = "accounts"
 
-# Server-rendered pages (Django templates). API routes live in api/urls.py.
-# Session authentication, password management, and role-restricted account
-# pages for the back-office.
+
 urlpatterns = [
     path("login/", auth_views.LoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),

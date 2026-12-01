@@ -1,10 +1,10 @@
-"""Small validation helpers shared by the bounded contexts."""
+"""Pequenas funções de validação compartilhadas pelos contextos delimitados."""
 
 import uuid
 
 
 def is_uuid(value):
-    """True if ``value`` is a valid UUID string (e.g. a primary key)."""
+    """Retorna verdadeiro se ``value`` for um UUID válido, como uma chave primária."""
     try:
         uuid.UUID(str(value))
     except ValueError:

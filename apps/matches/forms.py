@@ -62,8 +62,8 @@ def lineup_label(lineup):
 
 
 class LineupSelect(forms.Select):
-    """Select whose options carry the player's team, so the page can
-    narrow the list to the chosen team (progressive enhancement)."""
+    """Inclui o time do jogador nas opções para a página filtrar a lista
+    conforme o time escolhido, sem depender totalmente de JavaScript."""
 
     def create_option(self, name, value, *args, **kwargs):
         option = super().create_option(name, value, *args, **kwargs)
@@ -73,7 +73,7 @@ class LineupSelect(forms.Select):
         return option
 
 
-# Period suggested for a new event, based on the match status.
+# Período sugerido para uma nova ocorrência, de acordo com o status da partida.
 PERIOD_BY_STATUS = {
     Match.Status.SECOND_HALF: MatchEvent.Period.SECOND_HALF,
     Match.Status.EXTRA_TIME: MatchEvent.Period.EXTRA_TIME_FIRST,
@@ -88,12 +88,12 @@ def suggested_period(match, event_type):
 
 
 # ---------------------------------------------------------------------------
-# Match scheduling
+# Agendamento de partidas
 # ---------------------------------------------------------------------------
 
 
 class MatchForm(BootstrapFormMixin, forms.ModelForm):
-    """Create or edit a fixture within a single championship."""
+    """Cria ou edita uma partida dentro de um único campeonato."""
 
     class Meta:
         model = Match
@@ -136,7 +136,7 @@ class MatchForm(BootstrapFormMixin, forms.ModelForm):
             get_user_model()
             .objects.filter(
                 role=get_user_model().Role.TABLE_OFFICIAL,
-                # Superusers already run every match.
+                # Superusuários já podem operar todas as partidas.
                 is_superuser=False,
                 is_active=True,
             )
@@ -145,7 +145,7 @@ class MatchForm(BootstrapFormMixin, forms.ModelForm):
         self.fields["scheduled_at"].input_formats = [DATETIME_LOCAL_FORMAT]
 
 # ---------------------------------------------------------------------------
-# Lineup (one form per eligible player)
+# Escalação (um formulário para cada jogador elegível)
 # ---------------------------------------------------------------------------
 
 
@@ -190,7 +190,7 @@ class LineupEntryForm(BootstrapFormMixin, forms.Form):
 
 
 class BaseLineupFormSet(forms.BaseFormSet):
-    """Validates the match sheet of one team as a whole."""
+    #Valida a súmula de um time como um todo.
 
     def __init__(self, *args, match, team, **kwargs):
         self.match = match
@@ -305,7 +305,7 @@ class BaseLineupFormSet(forms.BaseFormSet):
         ]
 
     def rows(self):
-        """Pairs each form with its registration, for the template."""
+        # Combina cada formulário com a inscrição correspondente para o template.
         return zip(self.forms, self.registrations, strict=True)
 
 
@@ -315,14 +315,14 @@ LineupFormSet = forms.formset_factory(
 
 
 # ---------------------------------------------------------------------------
-# Match sheet: events
+# Súmula: ocorrências
 # ---------------------------------------------------------------------------
 
 
 class MatchEventForm(BootstrapFormMixin, forms.Form):
     """
-    Details of an event whose type was picked beforehand. One player
-    field is added for each role allowed for that event type.
+    Detalhes de uma ocorrência cujo tipo já foi escolhido. Um campo de jogador
+    é adicionado para cada função permitida nesse tipo de ocorrência.
     """
 
     ROLE_PREFIX = "role_"
@@ -359,7 +359,7 @@ class MatchEventForm(BootstrapFormMixin, forms.Form):
         lineups = match.lineups.select_related(
             "player_registration__player", "team__team"
         ).order_by("team", "role", "shirt_number")
-        # Required roles first (e.g. scorer before assist).
+        # mostra primeiro as funções obrigatórias (por exemplo, autor do gol antes da assistência).
         self.roles = sorted(
             event_type.allowed_roles.all(),
             key=lambda r: (r.code in services.OPTIONAL_ROLES, r.name),
@@ -383,7 +383,7 @@ class MatchEventForm(BootstrapFormMixin, forms.Form):
         self.order_fields(
             ["team", *(self.ROLE_PREFIX + r.code for r in self.roles)]
         )
-        # The player fields were added after the mixin ran.
+        # Os campos de jogador foram adicionados depois da execução do mixin.
         self.apply_bootstrap_classes()
 
     @property
@@ -392,7 +392,7 @@ class MatchEventForm(BootstrapFormMixin, forms.Form):
 
     @property
     def team_options(self):
-        """(value, ChampionshipTeam, checked) for the team buttons."""
+        # retorna (valor, ChampionshipTeam, marcado) para os botões de time.
         if "team" not in self.fields:
             return []
         selected = str(self["team"].value() or "")
@@ -425,7 +425,7 @@ class CancelEventForm(BootstrapFormMixin, forms.Form):
 
 
 class WalkoverForm(BootstrapFormMixin, forms.Form):
-    """Administrative score assigned according to the competition rules."""
+    # placar administrativo atribuído conforme o regulamento da competição.
 
     home_score = forms.IntegerField(
         label=_("home score"), min_value=0, max_value=99

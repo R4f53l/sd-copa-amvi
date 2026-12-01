@@ -1,5 +1,5 @@
 #!/bin/sh
-# First HTTP-01 issuance, before Nginx takes port 80. Renewals use webroot.
+# Primeira emissão HTTP-01, antes de o Nginx ocupar a porta 80. Renovações usam webroot.
 set -eu
 
 compose() {
@@ -11,7 +11,7 @@ EMAIL=$(grep -E '^LETSENCRYPT_EMAIL=' .env | cut -d= -f2- | tr -d "\"'")
 [ -n "$DOMAIN" ] || { echo "set DOMAIN in .env" >&2; exit 1; }
 [ -n "$EMAIL" ] || { echo "set LETSENCRYPT_EMAIL in .env" >&2; exit 1; }
 
-# Check inside the container: the host user may not be able to read live/.
+# Confira dentro do contêiner: o usuário do host talvez não consiga ler live/.
 state=$(compose run --rm -T --no-deps --entrypoint sh certbot -ec '
     cd /etc/letsencrypt
     for path in "live/$1" "archive/$1" "renewal/$1.conf"; do

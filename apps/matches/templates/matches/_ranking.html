@@ -1,8 +1,9 @@
 {% load i18n %}
 {% comment %}
-Ranking card. Usage:
+Cartão de classificação. Uso:
 {% include "matches/_ranking.html" with title=... icon="ball" rows=queryset unit=... empty_message=... %}
-``icon`` is a sprite symbol name. Each row is a PlayerRegistration annotated with ``total``.
+``icon`` é o nome de um símbolo do sprite. Cada linha é uma PlayerRegistration
+com o campo ``total`` calculado.
 {% endcomment %}
 <div class="card h-100">
   <div class="card-body">

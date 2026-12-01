@@ -1,4 +1,4 @@
-"""Forms for account creation and management."""
+"""Formulários para criação e gerenciamento de contas."""
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
@@ -9,7 +9,7 @@ User = get_user_model()
 
 
 class TableOfficialCreationForm(BootstrapFormMixin, UserCreationForm):
-    """Create a table official without allowing role escalation in the form."""
+    # cria uma conta de mesário sem permitir que o formulário eleve o perfil
 
     class Meta(UserCreationForm.Meta):
         model = User
