@@ -1,0 +1,1214 @@
+openapi: 3.0.3
+info:
+  title: Copa AMVI API
+  version: 1.0.0
+  description: 'API pública do campeonato regional Copa AMVI para integração com outros
+    sistemas: classificação, jogos, eventos e estatísticas. Rotas de leitura são públicas;
+    escrita exige token JWT (Administrador ou Mesário).'
+paths:
+  /api/v1/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/championships/:
+    get:
+      operationId: championships_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      - in: query
+        name: season
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          title: Situação
+          enum:
+          - CANCELED
+          - DRAFT
+          - FINISHED
+          - ONGOING
+          - REGISTRATION
+        description: |-
+          * `DRAFT` - Rascunho
+          * `REGISTRATION` - Inscrições abertas
+          * `ONGOING` - Em andamento
+          * `FINISHED` - Encerrado
+          * `CANCELED` - Cancelado
+      tags:
+      - championships
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedChampionshipList'
+          description: ''
+  /api/v1/championships/{id}/:
+    get:
+      operationId: championships_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este campeonato.
+        required: true
+      tags:
+      - championships
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Championship'
+          description: ''
+  /api/v1/championships/standings/:
+    get:
+      operationId: championships_standings_list
+      parameters:
+      - in: query
+        name: championship
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: group
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      - in: query
+        name: team
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - championships
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStandingList'
+          description: ''
+  /api/v1/championships/standings/{id}/:
+    get:
+      operationId: championships_standings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este time no campeonato.
+        required: true
+      tags:
+      - championships
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standing'
+          description: ''
+  /api/v1/matches/:
+    get:
+      operationId: matches_list
+      parameters:
+      - in: query
+        name: championship
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - in: query
+        name: round_number
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      - in: query
+        name: stage
+        schema:
+          type: string
+          title: Fase
+          enum:
+          - FINAL
+          - GROUP
+          - QUARTER_FINAL
+          - ROUND_OF_16
+          - SEMI_FINAL
+          - THIRD_PLACE
+        description: |-
+          * `GROUP` - Fase de grupos
+          * `ROUND_OF_16` - Oitavas de final
+          * `QUARTER_FINAL` - Quartas de final
+          * `SEMI_FINAL` - Semifinal
+          * `THIRD_PLACE` - Disputa de 3º lugar
+          * `FINAL` - Final
+      - in: query
+        name: status
+        schema:
+          type: string
+          title: Situação
+          enum:
+          - CANCELED
+          - EXTRA_TIME
+          - FINISHED
+          - FIRST_HALF
+          - HALF_TIME
+          - PENALTIES
+          - POSTPONED
+          - SCHEDULED
+          - SECOND_HALF
+        description: |-
+          * `SCHEDULED` - Agendado
+          * `FIRST_HALF` - 1º tempo
+          * `HALF_TIME` - Intervalo
+          * `SECOND_HALF` - 2º tempo
+          * `EXTRA_TIME` - Prorrogação
+          * `PENALTIES` - Disputa de pênaltis
+          * `FINISHED` - Encerrado
+          * `POSTPONED` - Adiado
+          * `CANCELED` - Cancelado
+      tags:
+      - matches
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMatchList'
+          description: ''
+  /api/v1/matches/{id}/:
+    get:
+      operationId: matches_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - matches
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Match'
+          description: ''
+  /api/v1/matches/events/:
+    get:
+      operationId: matches_events_list
+      parameters:
+      - in: query
+        name: event_type
+        schema:
+          type: integer
+      - in: query
+        name: is_canceled
+        schema:
+          type: boolean
+      - in: query
+        name: match
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - in: query
+        name: period
+        schema:
+          type: integer
+          title: Tempo de jogo
+          enum:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+        description: |-
+          * `1` - 1º tempo
+          * `2` - 2º tempo
+          * `3` - Prorrogação - 1º tempo
+          * `4` - Prorrogação - 2º tempo
+          * `5` - Disputa de pênaltis
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      - in: query
+        name: team
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - matches
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMatchEventList'
+          description: ''
+  /api/v1/matches/statistics/:
+    get:
+      operationId: matches_statistics_retrieve
+      description: Returns top scorers, assists and disciplinary rankings. Only non-canceled
+        events are counted.
+      parameters:
+      - in: query
+        name: championship
+        schema:
+          type: string
+          format: uuid
+        description: Championship UUID; defaults to the featured edition.
+      - in: query
+        name: team
+        schema:
+          type: string
+          format: uuid
+        description: Limit rankings to a team's UUID.
+      tags:
+      - matches
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayerStatistics'
+          description: ''
+  /api/v1/teams/:
+    get:
+      operationId: teams_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      tags:
+      - teams
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTeamList'
+          description: ''
+  /api/v1/teams/{id}/:
+    get:
+      operationId: teams_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este time.
+        required: true
+      tags:
+      - teams
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+components:
+  schemas:
+    Championship:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 150
+        season:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Temporada
+          description: 'ex.: 2026'
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 170
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Descrição
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ChampionshipStatusEnum'
+          title: Situação
+        start_date:
+          type: string
+          format: date
+          nullable: true
+          title: Data de início
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          title: Data de término
+      required:
+      - id
+      - name
+      - season
+      - slug
+    ChampionshipStatusEnum:
+      enum:
+      - DRAFT
+      - REGISTRATION
+      - ONGOING
+      - FINISHED
+      - CANCELED
+      type: string
+      description: |-
+        * `DRAFT` - Rascunho
+        * `REGISTRATION` - Inscrições abertas
+        * `ONGOING` - Em andamento
+        * `FINISHED` - Encerrado
+        * `CANCELED` - Cancelado
+    City:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 100
+        state:
+          type: string
+          default: PI
+          title: UF
+          maxLength: 2
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - slug
+    Match:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        championship:
+          type: string
+          format: uuid
+          title: Campeonato
+        stage:
+          allOf:
+          - $ref: '#/components/schemas/StageEnum'
+          title: Fase
+        round_number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: Rodada
+        scheduled_at:
+          type: string
+          format: date-time
+          title: Data e horário
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MatchStatusEnum'
+          title: Situação
+        home_team:
+          type: string
+        home_team_id:
+          type: string
+          format: uuid
+          readOnly: true
+        away_team:
+          type: string
+        away_team_id:
+          type: string
+          format: uuid
+          readOnly: true
+        home_score:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Gols do mandante
+        away_score:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Gols do visitante
+        home_penalty_score:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: Pênaltis do mandante
+        away_penalty_score:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: Pênaltis do visitante
+        is_walkover:
+          type: boolean
+          title: W.O.
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Iniciado em
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Encerrado em
+      required:
+      - away_team
+      - away_team_id
+      - championship
+      - home_team
+      - home_team_id
+      - id
+      - scheduled_at
+    MatchEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        match:
+          type: string
+          format: uuid
+          title: Jogo
+        event_type:
+          type: string
+        team:
+          type: string
+          nullable: true
+        period:
+          allOf:
+          - $ref: '#/components/schemas/PeriodEnum'
+          title: Tempo de jogo
+          minimum: 0
+          maximum: 9223372036854775807
+        minute:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Minuto
+          description: 'Minuto do tempo regulamentar, ex.: 45.'
+        stoppage_minute:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Acréscimo
+          description: 'Acréscimo, ex.: 2 para 45+2.'
+        description:
+          type: string
+          title: Descrição
+          maxLength: 255
+        is_canceled:
+          type: boolean
+          title: Cancelado
+        cancel_reason:
+          type: string
+          title: Motivo do cancelamento
+          maxLength: 255
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchEventParticipant'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Criado em
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Atualizado em
+      required:
+      - created_at
+      - event_type
+      - id
+      - match
+      - minute
+      - participants
+      - period
+      - team
+      - updated_at
+    MatchEventParticipant:
+      type: object
+      properties:
+        role:
+          type: string
+        player:
+          type: string
+        player_id:
+          type: string
+          format: uuid
+          readOnly: true
+        team:
+          type: string
+      required:
+      - player
+      - player_id
+      - role
+      - team
+    MatchStatusEnum:
+      enum:
+      - SCHEDULED
+      - FIRST_HALF
+      - HALF_TIME
+      - SECOND_HALF
+      - EXTRA_TIME
+      - PENALTIES
+      - FINISHED
+      - POSTPONED
+      - CANCELED
+      type: string
+      description: |-
+        * `SCHEDULED` - Agendado
+        * `FIRST_HALF` - 1º tempo
+        * `HALF_TIME` - Intervalo
+        * `SECOND_HALF` - 2º tempo
+        * `EXTRA_TIME` - Prorrogação
+        * `PENALTIES` - Disputa de pênaltis
+        * `FINISHED` - Encerrado
+        * `POSTPONED` - Adiado
+        * `CANCELED` - Cancelado
+    PaginatedChampionshipList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Championship'
+    PaginatedMatchEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchEvent'
+    PaginatedMatchList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Match'
+    PaginatedStandingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standing'
+    PaginatedTeamList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+    PeriodEnum:
+      enum:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      type: integer
+      description: |-
+        * `1` - 1º tempo
+        * `2` - 2º tempo
+        * `3` - Prorrogação - 1º tempo
+        * `4` - Prorrogação - 2º tempo
+        * `5` - Disputa de pênaltis
+    PlayerRankingEntry:
+      type: object
+      properties:
+        registration_id:
+          type: string
+          format: uuid
+        player:
+          type: string
+        team:
+          type: string
+        team_id:
+          type: string
+          format: uuid
+        group:
+          type: string
+        total:
+          type: integer
+          nullable: true
+          readOnly: true
+        yellow:
+          type: integer
+          nullable: true
+          readOnly: true
+        red:
+          type: integer
+          nullable: true
+          readOnly: true
+      required:
+      - group
+      - player
+      - red
+      - registration_id
+      - team
+      - team_id
+      - total
+      - yellow
+    PlayerStatistics:
+      type: object
+      properties:
+        championship:
+          type: string
+          format: uuid
+          nullable: true
+        scorers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayerRankingEntry'
+        assists:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayerRankingEntry'
+        discipline:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayerRankingEntry'
+      required:
+      - assists
+      - championship
+      - discipline
+      - scorers
+    Stadium:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 150
+        city:
+          allOf:
+          - $ref: '#/components/schemas/City'
+          readOnly: true
+        address:
+          type: string
+          title: Endereço
+          maxLength: 255
+        capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: Capacidade
+      required:
+      - city
+      - id
+      - name
+    StageEnum:
+      enum:
+      - GROUP
+      - ROUND_OF_16
+      - QUARTER_FINAL
+      - SEMI_FINAL
+      - THIRD_PLACE
+      - FINAL
+      type: string
+      description: |-
+        * `GROUP` - Fase de grupos
+        * `ROUND_OF_16` - Oitavas de final
+        * `QUARTER_FINAL` - Quartas de final
+        * `SEMI_FINAL` - Semifinal
+        * `THIRD_PLACE` - Disputa de 3º lugar
+        * `FINAL` - Final
+    Standing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        championship:
+          type: string
+          format: uuid
+          title: Campeonato
+        team:
+          type: string
+          readOnly: true
+        short_name:
+          type: string
+          readOnly: true
+        group:
+          type: string
+          title: Grupo
+          description: 'Identificação do grupo, ex.: ''A''.'
+          maxLength: 10
+        rank:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: Posição
+          description: Posição final no grupo após os critérios de desempate.
+        played:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Jogos
+        wins:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Vitórias
+        draws:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Empates
+        losses:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Derrotas
+        goals_for:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Gols pró
+        goals_against:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Gols contra
+        goal_difference:
+          type: integer
+          readOnly: true
+        points:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          title: Pontos
+          description: Pode ficar negativo após perda de pontos.
+        yellow_cards:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Cartões amarelos
+        red_cards:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Cartões vermelhos
+        is_withdrawn:
+          type: boolean
+          title: Desistente
+      required:
+      - championship
+      - goal_difference
+      - id
+      - short_name
+      - team
+    Team:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 120
+        short_name:
+          type: string
+          title: Sigla
+          description: Abreviação exibida no placar.
+          maxLength: 5
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        city:
+          allOf:
+          - $ref: '#/components/schemas/City'
+          readOnly: true
+        crest:
+          type: string
+          format: uri
+          nullable: true
+          title: Escudo
+        primary_color:
+          type: string
+          title: Cor principal
+          description: 'Cor em hexadecimal, ex.: #1A2B3C.'
+          maxLength: 7
+        secondary_color:
+          type: string
+          title: Cor secundária
+          maxLength: 7
+        founded_year:
+          type: integer
+          maximum: 2100
+          minimum: 1850
+          nullable: true
+          title: Ano de fundação
+        home_stadium:
+          allOf:
+          - $ref: '#/components/schemas/Stadium'
+          readOnly: true
+      required:
+      - city
+      - home_stadium
+      - id
+      - name
+      - short_name
+      - slug
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

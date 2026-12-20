@@ -67,23 +67,45 @@ O cronograma completo, com as tarefas semanais de cada dev e a situação de cad
 
 ## Organização de pastas
 
+O repositório é um monorepo: o backend Django fica em `backend/`, e os
+front-ends (web em Next.js e app em Expo) em `apps/`, compartilhando pacotes
+TypeScript em `packages/`. O plano completo está em [`docs/PLANO_V2.md`](docs/PLANO_V2.md).
+
 ```
 copa-amvi/
+├── backend/                # Django: API, WebSocket, Django Admin (detalhes abaixo)
+├── apps/
+│   ├── web/                # Next.js (portal e painel na web)
+│   └── mobile/             # Expo / React Native (iOS e Android)
+├── packages/
+│   ├── api-client/         # cliente da API gerado pelo orval (tipos, hooks, mocks MSW)
+│   └── config/             # TypeScript e ESLint compartilhados
+├── scripts/                # generate-schema.mjs (schema OpenAPI do Django)
+├── package.json            # scripts do monorepo (pnpm + Turborepo)
+├── pnpm-workspace.yaml, turbo.json, .npmrc
+├── docker-compose.yml      # Postgres e Redis para desenvolvimento
+├── docker-compose.prod.yml # produção: Nginx, Daphne, Postgres, Redis, backup
+├── .env.production.example # modelo do .env do servidor
+├── .github/workflows/      # CI (backend, imagem Docker, front-ends, cliente da API)
+├── deploy/                 # Nginx e scripts do servidor (HTTPS, backup)
+├── .editorconfig           # padrão de indentação e codificação
+└── docs/
+    ├── PLANO.md            # cronograma da primeira versão (disciplina)
+    ├── PLANO_V2.md         # plano da v2: multicampeonato, web e mobile
+    └── DEMO.md             # roteiro da demonstração
+```
+
+O backend:
+
+```
+backend/
 ├── manage.py
 ├── pyproject.toml          # metadados do projeto e configuração do ruff
 ├── requirements.txt        # dependências de produção
 ├── requirements-dev.txt    # + ferramentas de desenvolvimento (ruff)
-├── docker-compose.yml      # Postgres e Redis para desenvolvimento
-├── docker-compose.prod.yml # produção: Nginx, Daphne, Postgres, Redis, backup
-├── Dockerfile              # imagem de produção (Daphne)
+├── Dockerfile              # imagem de produção (Daphne); contexto de build = backend/
+├── docker/                 # entrypoint e healthcheck da imagem
 ├── .env.example            # modelo das variáveis de ambiente (desenvolvimento)
-├── .env.production.example # modelo do .env do servidor
-├── .github/workflows/      # CI (ruff, testes, check --deploy, imagem Docker)
-├── deploy/                 # Nginx e scripts (entrypoint, HTTPS, backup)
-├── .editorconfig           # padrão de indentação e codificação
-├── docs/
-│   ├── PLANO.md            # cronograma e tarefas semanais da equipe
-│   └── DEMO.md             # roteiro da demonstração
 ├── config/                 # projeto Django (configuração global)
 │   ├── settings.py
 │   ├── urls.py             # junta as rotas do site (/) e da API (/api/v1/)
@@ -196,11 +218,15 @@ O gol contra usa o papel `own-goal-author`, e não `scorer`, para nunca contar n
 
 ### Passo a passo
 
+#### Backend (Django)
+
 ```bash
 cd copa-amvi
 
 # 1. Banco de dados e Redis
 docker compose up -d
+
+cd backend
 
 # 2. Ambiente virtual
 python -m venv .venv
@@ -225,6 +251,39 @@ python manage.py runserver
 ```
 
 A API sobe em `http://localhost:8000/`, com a documentação em `http://localhost:8000/api/docs/`.
+
+#### Front-ends (web e mobile)
+
+Pré-requisitos: Node.js 22+ e pnpm (`corepack enable` instala a versão fixada no `package.json`).
+
+```bash
+# na raiz do repositório
+pnpm install
+
+pnpm dev:web        # Next.js em http://localhost:3000 (repassa /api e /admin ao Django)
+pnpm dev:mobile     # Expo: abra no Expo Go ou num emulador
+
+pnpm lint           # ESLint em todos os pacotes
+pnpm typecheck      # TypeScript em todos os pacotes
+pnpm build          # build de produção
+pnpm format         # Prettier
+```
+
+- **Web:** se o Django não estiver em `http://localhost:8000`, defina `DJANGO_ORIGIN`.
+- **Mobile:** copie `apps/mobile/.env.example` para `apps/mobile/.env.local` e ajuste
+  `EXPO_PUBLIC_API_URL` (no celular físico, use o IP da sua máquina na rede local).
+
+#### Cliente da API (contrato)
+
+Os tipos e hooks TypeScript são gerados a partir do OpenAPI do Django. Sempre que
+mudar serializers, views ou rotas da API:
+
+```bash
+pnpm api:generate   # gera packages/api-client/openapi.yaml e roda o orval
+```
+
+Faça commit do resultado junto com a mudança no backend: o CI falha se o cliente
+estiver desatualizado. O script usa o Python de `backend/.venv` quando ele existe.
 
 ### Variáveis de ambiente
 
@@ -342,6 +401,8 @@ python manage.py import_ibge_cities --update-names     # aplica a grafia oficial
 ---
 
 ## Comandos úteis
+
+Comandos do backend, executados em `backend/`:
 
 ```bash
 python manage.py check                 # valida a configuração

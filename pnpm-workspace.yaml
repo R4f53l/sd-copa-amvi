@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependências com scripts de instalação permitidas (pnpm 10 bloqueia por padrão).
+onlyBuiltDependencies:
+  - esbuild
+  - msw
+  - sharp
+  - unrs-resolver
+
+# Uma única cópia do React no monorepo: com node_modules achatado, duas versões
+# fariam o app mobile carregar dois Reacts (erro "Invalid hook call").
+# A versão é a exigida pelo React Native do Expo; atualize junto com o SDK.
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0
+  '@types/react': ~19.3.0

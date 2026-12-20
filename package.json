@@ -1,0 +1,26 @@
+{
+  "name": "copa-amvi",
+  "private": true,
+  "description": "Monorepo da plataforma Copa AMVI: backend Django, web Next.js e app Expo.",
+  "packageManager": "pnpm@10.29.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@copa/web",
+    "dev:mobile": "pnpm --filter @copa/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "api:schema": "node scripts/generate-schema.mjs",
+    "api:generate": "pnpm api:schema && pnpm --filter @copa/api-client generate"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17"
+  }
+}

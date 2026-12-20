@@ -1,0 +1,35 @@
+{
+  "name": "@copa/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cliente TypeScript da API Django, gerado pelo orval a partir do OpenAPI. Não edite src/generated à mão.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./mocks": "./src/mocks.ts",
+    "./mocks/*": "./src/generated/endpoints/*/*.msw.ts"
+  },
+  "scripts": {
+    "generate": "orval --config orval.config.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "msw": "^3.0.12"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@copa/config": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
+    "@types/react": "~19.3.0",
+    "eslint": "^10.0.0",
+    "orval": "^8.54.0",
+    "react": "19.3.0",
+    "typescript": "~6.0.3"
+  }
+}
