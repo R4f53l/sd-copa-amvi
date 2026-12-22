@@ -20,6 +20,13 @@ media/
 staticfiles/
 *.log
 
+# Node / monorepo
+node_modules/
+.turbo/
+*.tsbuildinfo
+.pnpm-debug.log*
+npm-debug.log*
+
 # Editores e sistema operacional
 .idea/
 .vscode/

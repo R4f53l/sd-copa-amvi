@@ -1,0 +1,21 @@
+# O backend Python é formatado pelo ruff; os templates Django não passam pelo Prettier.
+backend/
+deploy/
+docs/
+
+# Gerados
+pnpm-lock.yaml
+packages/api-client/openapi.yaml
+packages/api-client/src/generated/
+**/.next/
+**/.expo/
+**/dist/
+**/coverage/
+**/.turbo/
+
+# Infraestrutura e documentação da raiz têm estilo próprio (fora do escopo do Prettier).
+/README.md
+/docker-compose*.yml
+/.github/
+apps/mobile/assets/
+**/next-env.d.ts

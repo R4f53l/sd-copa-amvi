@@ -1,4 +1,4 @@
-# Serviços de desenvolvimento. O Django roda no host (consulte o README).
+# Serviços de desenvolvimento. O Django roda no host, na pasta backend/ (consulte o README).
 #   docker compose up -d
 services:
   db:
